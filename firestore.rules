@@ -1,0 +1,48 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isConversationParticipant(convoData) {
+      return convoData != null && request.auth.uid in convoData.participantIDs;
+    }
+
+    // User presence & profile documents
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    // Conversations & messages
+    match /conversations/{conversationId} {
+      allow read: if isSignedIn() && isConversationParticipant(resource.data);
+
+      allow create: if isSignedIn()
+        && request.auth.uid in request.resource.data.participantIDs;
+
+      allow update: if isSignedIn() && isConversationParticipant(resource.data);
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn() && isConversationParticipant(
+          get(/databases/$(database)/documents/conversations/$(conversationId)).data
+        );
+
+        allow create: if isSignedIn()
+          && isConversationParticipant(
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data
+          )
+          && request.resource.data.senderID == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0;
+
+        allow update: if isSignedIn() && isConversationParticipant(
+          get(/databases/$(database)/documents/conversations/$(conversationId)).data
+        );
+      }
+    }
+  }
+}

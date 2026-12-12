@@ -1,0 +1,72 @@
+import Combine
+import Foundation
+
+/// Manages user onboarding/login state and connects/disconnects the Firebase chat service.
+final class SessionViewModel: ObservableObject {
+    @Published var nicknameInput: String = ""
+    @Published var selectedColorHex: String = User.paletteHexes[0]
+    @Published private(set) var currentUser: User?
+    @Published private(set) var canContinue: Bool = false
+    @Published private(set) var isSigningIn: Bool = false
+    @Published var authErrorMessage: String?
+
+    let chatService: ChatServiceProtocol
+    private var cancellables = Set<AnyCancellable>()
+
+    init(chatService: ChatServiceProtocol) {
+        self.chatService = chatService
+
+        $nicknameInput
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 }
+            .removeDuplicates()
+            .assign(to: &$canContinue)
+
+        chatService.currentUserPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] user in
+                self?.currentUser = user
+                if user != nil {
+                    self?.isSigningIn = false
+                    self?.authErrorMessage = nil
+                }
+            }
+            .store(in: &cancellables)
+
+        chatService.errorPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] error in
+                if case .authenticationFailed = error {
+                    self?.isSigningIn = false
+                    self?.authErrorMessage = error.localizedDescription
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    var previewInitials: String {
+        let trimmed = nicknameInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return "ME" }
+        return User(displayName: trimmed).initials
+    }
+
+    func signIn() {
+        let trimmed = nicknameInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 2 else { return }
+
+        authErrorMessage = nil
+        isSigningIn = true
+
+        let draftUser = User(
+            displayName: trimmed,
+            avatarColorHex: selectedColorHex,
+            isOnline: true
+        )
+        chatService.connect(as: draftUser)
+    }
+
+    func signOut() {
+        chatService.disconnect()
+        currentUser = nil
+        isSigningIn = false
+    }
+}
