@@ -45,21 +45,8 @@ struct ChatRoomView: View {
                 ScrollView {
                     LazyVStack(spacing: 10) {
                         ForEach(viewModel.messages) { message in
-                            MessageBubbleView(
-                                message: message,
-                                isOutgoing: viewModel.isOutgoing(message),
-                                showSenderName: viewModel.conversation.isGroup && !viewModel.isOutgoing(message),
-                                isDownloading: viewModel.downloadingMessageID == message.id,
-                                localMediaURL: message.attachment.flatMap { viewModel.cachedMediaURLs[$0.storagePath] },
-                                onAppearAttachment: { attachment in
-                                    viewModel.loadMediaPreviewIfNeeded(for: attachment)
-                                },
-                                onOpenAttachment: { attachment in
-                                    viewModel.openAttachment(attachment, messageID: message.id)
-                                },
-                                onRetry: { viewModel.retry(message) }
-                            )
-                            .id(message.id)
+                            messageRow(for: message)
+                                .id(message.id)
                         }
 
                         if let typingText = viewModel.typingBannerText {
@@ -204,6 +191,37 @@ struct ChatRoomView: View {
         } message: {
             Text("The camera is not available on this device/Simulator. Use Photos & Videos or run on a physical iPhone.")
         }
+    }
+
+    private func messageRow(for message: Message) -> MessageBubbleView {
+        let isOutgoing: Bool = viewModel.isOutgoing(message)
+        let showSenderName: Bool = viewModel.conversation.isGroup && !isOutgoing
+        let isDownloading: Bool = viewModel.downloadingMessageID == message.id
+        var localMediaURL: URL? = nil
+        if let attachment = message.attachment {
+            localMediaURL = viewModel.cachedMediaURLs[attachment.storagePath]
+        }
+
+        let onAppearAttachment: (MessageAttachment) -> Void = { attachment in
+            viewModel.loadMediaPreviewIfNeeded(for: attachment)
+        }
+        let onOpenAttachment: (MessageAttachment) -> Void = { attachment in
+            viewModel.openAttachment(attachment, messageID: message.id)
+        }
+        let onRetry: () -> Void = {
+            viewModel.retry(message)
+        }
+
+        return MessageBubbleView(
+            message: message,
+            isOutgoing: isOutgoing,
+            showSenderName: showSenderName,
+            isDownloading: isDownloading,
+            localMediaURL: localMediaURL,
+            onAppearAttachment: onAppearAttachment,
+            onOpenAttachment: onOpenAttachment,
+            onRetry: onRetry
+        )
     }
 
     private var headerTitleView: some View {
