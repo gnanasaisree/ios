@@ -1,13 +1,14 @@
 import Combine
 import Foundation
 
-/// Manages user onboarding/login state and connects/disconnects the Firebase chat service.
+/// Manages user onboarding/login state, active call signaling, and Firebase connection lifecycle.
 final class SessionViewModel: ObservableObject {
     @Published var nicknameInput: String = ""
     @Published var selectedColorHex: String = User.paletteHexes[0]
     @Published private(set) var currentUser: User?
     @Published private(set) var canContinue: Bool = false
     @Published private(set) var isSigningIn: Bool = false
+    @Published var activeCall: CallSession?
     @Published var authErrorMessage: String?
 
     let chatService: ChatServiceProtocol
@@ -31,6 +32,10 @@ final class SessionViewModel: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+
+        chatService.activeCallPublisher
+            .receive(on: DispatchQueue.main)
+            .assign(to: &$activeCall)
 
         chatService.errorPublisher
             .receive(on: DispatchQueue.main)
@@ -67,6 +72,22 @@ final class SessionViewModel: ObservableObject {
     func signOut() {
         chatService.disconnect()
         currentUser = nil
+        activeCall = nil
         isSigningIn = false
+    }
+
+    func answerActiveCall() {
+        guard let call = activeCall else { return }
+        chatService.answerCall(call.id)
+    }
+
+    func declineActiveCall() {
+        guard let call = activeCall else { return }
+        chatService.declineCall(call.id)
+    }
+
+    func endActiveCall() {
+        guard let call = activeCall else { return }
+        chatService.endCall(call.id)
     }
 }

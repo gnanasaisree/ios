@@ -10,8 +10,10 @@ private final class TestChatServiceStub: ChatServiceProtocol {
     let connectionSubject = CurrentValueSubject<ConnectionState, Never>(.disconnected)
     let conversationsSubject = CurrentValueSubject<[Conversation], Never>([])
     let availableUsersSubject = CurrentValueSubject<[User], Never>([])
+    let activeCallSubject = CurrentValueSubject<CallSession?, Never>(nil)
     let messagesSubject = CurrentValueSubject<[String: [Message]], Never>([:])
     let typingSubject = CurrentValueSubject<[String: [User]], Never>([:])
+    let uploadProgressSubject = CurrentValueSubject<[String: Double], Never>([:])
     let errorSubject = PassthroughSubject<ChatError, Never>()
 
     private(set) var activeConversationID: String?
@@ -20,6 +22,7 @@ private final class TestChatServiceStub: ChatServiceProtocol {
     var connectionStatePublisher: AnyPublisher<ConnectionState, Never> { connectionSubject.eraseToAnyPublisher() }
     var conversationsPublisher: AnyPublisher<[Conversation], Never> { conversationsSubject.eraseToAnyPublisher() }
     var availableUsersPublisher: AnyPublisher<[User], Never> { availableUsersSubject.eraseToAnyPublisher() }
+    var activeCallPublisher: AnyPublisher<CallSession?, Never> { activeCallSubject.eraseToAnyPublisher() }
     var errorPublisher: AnyPublisher<ChatError, Never> { errorSubject.eraseToAnyPublisher() }
 
     func messagesPublisher(for conversationID: String) -> AnyPublisher<[Message], Never> {
@@ -28,6 +31,10 @@ private final class TestChatServiceStub: ChatServiceProtocol {
 
     func typingPublisher(for conversationID: String) -> AnyPublisher<[User], Never> {
         typingSubject.map { $0[conversationID] ?? [] }.eraseToAnyPublisher()
+    }
+
+    func uploadProgressPublisher(for conversationID: String) -> AnyPublisher<Double?, Never> {
+        uploadProgressSubject.map { $0[conversationID] }.eraseToAnyPublisher()
     }
 
     func connect(as user: User) {
@@ -39,6 +46,7 @@ private final class TestChatServiceStub: ChatServiceProtocol {
     func disconnect() {
         currentUser = nil
         currentUserSubject.send(nil)
+        activeCallSubject.send(nil)
         connectionSubject.send(.disconnected)
     }
 
@@ -78,6 +86,73 @@ private final class TestChatServiceStub: ChatServiceProtocol {
         }
 
         return Just(msg).setFailureType(to: ChatError.self).eraseToAnyPublisher()
+    }
+
+    @discardableResult
+    func sendAttachment(
+        from url: URL,
+        caption: String,
+        kindOverride: AttachmentKind?,
+        durationSeconds: TimeInterval?,
+        in conversationID: String
+    ) -> AnyPublisher<Message, ChatError> {
+        guard connectionSubject.value.isConnected else {
+            errorSubject.send(.notConnected)
+            return Fail(error: .notConnected).eraseToAnyPublisher()
+        }
+
+        do {
+            let prepared = try AttachmentPackager.prepare(
+                from: url,
+                kindOverride: kindOverride,
+                durationSeconds: durationSeconds
+            )
+            defer { try? FileManager.default.removeItem(at: prepared.localFileURL.deletingLastPathComponent()) }
+
+            let sender = currentUser ?? User(displayName: "Tester")
+            let attachment = MessageAttachment(
+                name: prepared.name,
+                kind: prepared.kind,
+                sizeBytes: prepared.sizeBytes,
+                itemCount: prepared.itemCount,
+                chunkCount: 1,
+                mimeType: prepared.mimeType,
+                storagePath: "conversations/\(conversationID)/attachments/test",
+                durationSeconds: prepared.durationSeconds
+            )
+            let displayText = caption.isEmpty
+                ? "\(attachment.defaultCaptionPrefix) \(prepared.name)"
+                : caption
+
+            let msg = Message(
+                conversationID: conversationID,
+                senderID: sender.id,
+                senderName: sender.displayName,
+                text: displayText,
+                status: .sent,
+                attachment: attachment
+            )
+
+            var map = messagesSubject.value
+            var list = map[conversationID] ?? []
+            list.append(msg)
+            map[conversationID] = list
+            messagesSubject.send(map)
+
+            return Just(msg).setFailureType(to: ChatError.self).eraseToAnyPublisher()
+        } catch let chatError as ChatError {
+            errorSubject.send(chatError)
+            return Fail(error: chatError).eraseToAnyPublisher()
+        } catch {
+            let err = ChatError.fileReadFailed(error.localizedDescription)
+            errorSubject.send(err)
+            return Fail(error: err).eraseToAnyPublisher()
+        }
+    }
+
+    func downloadAttachment(_ attachment: MessageAttachment) -> AnyPublisher<URL, ChatError> {
+        let localURL = FileManager.default.temporaryDirectory.appendingPathComponent(attachment.name)
+        return Just(localURL).setFailureType(to: ChatError.self).eraseToAnyPublisher()
     }
 
     func retryMessage(_ messageID: String, in conversationID: String) {
@@ -120,6 +195,41 @@ private final class TestChatServiceStub: ChatServiceProtocol {
         list.insert(convo, at: 0)
         conversationsSubject.send(list)
         return convo
+    }
+
+    func startCall(in conversation: Conversation, type: CallType) {
+        guard let caller = currentUser else { return }
+        let call = CallSession(
+            id: UUID().uuidString,
+            conversationID: conversation.id,
+            conversationTitle: conversation.title,
+            callerID: caller.id,
+            callerName: caller.displayName,
+            participantIDs: [caller.id] + conversation.participants.map(\.id),
+            type: type,
+            status: .ringing,
+            startedAt: Date()
+        )
+        activeCallSubject.send(call)
+    }
+
+    func answerCall(_ callID: String) {
+        guard var call = activeCallSubject.value, call.id == callID else { return }
+        call.status = .active
+        call.answeredAt = Date()
+        activeCallSubject.send(call)
+    }
+
+    func declineCall(_ callID: String) {
+        if activeCallSubject.value?.id == callID {
+            activeCallSubject.send(nil)
+        }
+    }
+
+    func endCall(_ callID: String) {
+        if activeCallSubject.value?.id == callID {
+            activeCallSubject.send(nil)
+        }
     }
 }
 
@@ -213,7 +323,6 @@ final class PulseChatTests: XCTestCase {
             .store(in: &cancellables)
         wait(for: [readClearedExp], timeout: 1.0)
 
-        // Simulate offline send -> failed -> reconnect -> retry
         service.connectionSubject.send(.disconnected)
         roomVM.draftText = "Offline test"
         roomVM.send()
@@ -239,6 +348,114 @@ final class PulseChatTests: XCTestCase {
         wait(for: [retriedExp], timeout: 1.0)
 
         roomVM.onDisappear()
+    }
+
+    func testAttachmentPackagerSupportsFilesFoldersPhotosAndVoiceNotes() throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("PulseChatTestFixtures-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let service = TestChatServiceStub()
+        let user = User(displayName: "Uploader")
+        service.connect(as: user)
+        let convo = Conversation(title: "Media", participants: [], isGroup: true)
+        let roomVM = ChatRoomViewModel(conversation: convo, currentUserID: user.id, chatService: service)
+
+        // 1. Single file
+        let fileURL = tempRoot.appendingPathComponent("notes.txt")
+        try Data("Hello PulseChat file".utf8).write(to: fileURL)
+        roomVM.draftText = "Check this file"
+        roomVM.sendAttachment(from: fileURL)
+        XCTAssertEqual(roomVM.draftText, "")
+
+        let fileMsgExp = expectation(description: "File attachment message appended")
+        roomVM.$messages
+            .first(where: { $0.contains(where: { $0.attachment?.name == "notes.txt" && $0.attachment?.kind == .file }) })
+            .sink { _ in fileMsgExp.fulfill() }
+            .store(in: &cancellables)
+        wait(for: [fileMsgExp], timeout: 1.0)
+
+        // 2. Folder -> zipped
+        let folderURL = tempRoot.appendingPathComponent("DesignDocs", isDirectory: true)
+        try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
+        try Data("Spec 1".utf8).write(to: folderURL.appendingPathComponent("spec.md"))
+        try Data("Spec 2".utf8).write(to: folderURL.appendingPathComponent("readme.txt"))
+        roomVM.sendAttachment(from: folderURL, kindOverride: .folder)
+
+        let folderMsgExp = expectation(description: "Folder attachment appended as zip")
+        roomVM.$messages
+            .first(where: {
+                $0.contains(where: {
+                    $0.attachment?.name == "DesignDocs.zip" &&
+                    $0.attachment?.kind == .folder &&
+                    $0.attachment?.itemCount == 2
+                })
+            })
+            .sink { _ in folderMsgExp.fulfill() }
+            .store(in: &cancellables)
+        wait(for: [folderMsgExp], timeout: 2.0)
+
+        // 3. Photo with captionOverride + Voice Note
+        let photoURL = tempRoot.appendingPathComponent("photo.jpg")
+        try Data([0xFF, 0xD8, 0xFF, 0xD9]).write(to: photoURL)
+        roomVM.sendAttachment(from: photoURL, captionOverride: "Sunset shot", kindOverride: .image)
+
+        let audioURL = tempRoot.appendingPathComponent("voice.m4a")
+        try Data([0x00, 0x01, 0x02]).write(to: audioURL)
+        roomVM.sendAttachment(from: audioURL, kindOverride: .audio, durationSeconds: 12.0)
+
+        let mediaExp = expectation(description: "Photo and voice note appended and media cached")
+        roomVM.$messages
+            .first(where: { msgs in
+                let hasPhoto = msgs.contains { $0.attachment?.kind == .image && $0.text == "Sunset shot" }
+                let hasAudio = msgs.contains { $0.attachment?.kind == .audio && $0.attachment?.formattedDuration == "0:12" }
+                return hasPhoto && hasAudio
+            })
+            .sink { _ in mediaExp.fulfill() }
+            .store(in: &cancellables)
+        wait(for: [mediaExp], timeout: 1.0)
+        XCTAssertNotNil(roomVM.cachedMediaURLs["conversations/\(convo.id)/attachments/test"])
+    }
+
+    func testAudioAndVideoCallLifecycleInSessionAndRoom() {
+        let service = TestChatServiceStub()
+        let session = SessionViewModel(chatService: service)
+        session.nicknameInput = "Caller"
+        session.signIn()
+
+        let peer = User(displayName: "Venky")
+        let convo = Conversation(title: "Venky", participants: [peer], isGroup: false)
+        let roomVM = ChatRoomViewModel(
+            conversation: convo,
+            currentUserID: service.currentUser?.id ?? "",
+            chatService: service
+        )
+
+        let ringingExp = expectation(description: "Video call enters ringing state")
+        session.$activeCall
+            .first(where: { $0?.type == .video && $0?.status == .ringing })
+            .sink { _ in ringingExp.fulfill() }
+            .store(in: &cancellables)
+
+        roomVM.startVideoCall()
+        wait(for: [ringingExp], timeout: 1.0)
+
+        let activeExp = expectation(description: "Call answered and transitions to active")
+        session.$activeCall
+            .first(where: { $0?.status == .active })
+            .sink { _ in activeExp.fulfill() }
+            .store(in: &cancellables)
+        session.answerActiveCall()
+        wait(for: [activeExp], timeout: 1.0)
+
+        let endedExp = expectation(description: "Call cleared after ending")
+        session.$activeCall
+            .first(where: { $0 == nil })
+            .sink { _ in endedExp.fulfill() }
+            .store(in: &cancellables)
+        session.endActiveCall()
+        wait(for: [endedExp], timeout: 1.0)
     }
 }
 

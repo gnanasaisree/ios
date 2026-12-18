@@ -7,25 +7,32 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		09F4063492F9570B877F0E1D /* AvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 430C52672DB45D0E8962C6DA /* AvatarView.swift */; };
 		17756D40DDDD52C4BFBF921B /* PulseChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AAA0BA297055E819DFDB72F /* PulseChatApp.swift */; };
-		228229FF63725C6F88454295 /* ChatRoomViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9B0C2039A6D578994186FEE /* ChatRoomViewModel.swift */; };
-		2D51F07CC1735504BA119DAA /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 400D220FDE7D595F8CD954F6 /* GoogleService-Info.plist */; };
-		2FEC2580279B54C090563A7A /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 165F4EB33FFE57758E7D6C10 /* FirebaseFirestore */; };
+		F442B5585CE6545F8907489C /* ChatModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71F3B1CD851954859DA72490 /* ChatModels.swift */; };
 		320B0ABA59FF52F78C7289DF /* ChatServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 362BB8F5E55859A28AA1FFD4 /* ChatServiceProtocol.swift */; };
-		3325F46B4CD353FFA607A7CD /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 201DD5925F845C848F9CE154 /* LoginView.swift */; };
 		49F393F6FBF2562ABB7A1299 /* FirebaseChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF594462F94954B181B6F1FC /* FirebaseChatService.swift */; };
-		57DAACE2AB165C9E8B453238 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8DDEEEF97FEC50C883725B66 /* FirebaseCore */; };
-		64464E274CE85F6D97D6D3D6 /* ConversationListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75C251EA95455F4FAC53153A /* ConversationListViewModel.swift */; };
-		66D02A3541095D23A3E17416 /* ConnectionStatusBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED9A9CBC6E1D5D78A7584D09 /* ConnectionStatusBar.swift */; };
+		E03F87EC69AF5A6584912D96 /* AttachmentPackager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25D543ED4FD05A6CBADA1111 /* AttachmentPackager.swift */; };
+		BB71A9C69BD25F60B8B0009B /* VoiceRecorderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE9053BAA4F35CE3ADC7BE0E /* VoiceRecorderManager.swift */; };
 		7A05CE4F6EFC535DAE56151A /* SessionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0835B2E43B2153F091DE2725 /* SessionViewModel.swift */; };
-		7ECE5A9ADCFF5A5C98161824 /* PulseChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F4127EFE26589791C8FDD8 /* PulseChatTests.swift */; };
-		8B3176C2B59A5BC196AF2A26 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E864922902E05F9EBFE9888B /* Assets.xcassets */; };
+		64464E274CE85F6D97D6D3D6 /* ConversationListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75C251EA95455F4FAC53153A /* ConversationListViewModel.swift */; };
+		228229FF63725C6F88454295 /* ChatRoomViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9B0C2039A6D578994186FEE /* ChatRoomViewModel.swift */; };
+		09F4063492F9570B877F0E1D /* AvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 430C52672DB45D0E8962C6DA /* AvatarView.swift */; };
 		913FA68F9FAD53EABF3AFFCE /* TypingIndicatorBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07C62AEBFE3E53C7ADFD2682 /* TypingIndicatorBubble.swift */; };
+		66D02A3541095D23A3E17416 /* ConnectionStatusBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED9A9CBC6E1D5D78A7584D09 /* ConnectionStatusBar.swift */; };
+		9B0457F09AF05F64B57B188E /* QuickLookPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6329E514307E5C57A47CBA1D /* QuickLookPreview.swift */; };
+		AD7FFAFEEA145254960BDD5B /* MediaPickers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A61498D6D55C72BCEA7955 /* MediaPickers.swift */; };
+		899212F903105593B069268A /* MediaSendPreviewSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 655DB44A2D7151E2BAD07E1C /* MediaSendPreviewSheet.swift */; };
+		B029082FEEEB5FF78B4524D8 /* VoiceRecorderSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BB7A29FBCC252169BDBD34C /* VoiceRecorderSheet.swift */; };
+		3325F46B4CD353FFA607A7CD /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 201DD5925F845C848F9CE154 /* LoginView.swift */; };
 		AEA995E06460576AAC3DAB89 /* ConversationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E9474CFF21751E09A78831C /* ConversationListView.swift */; };
 		BBA2EDBC9A535BA0915D2E37 /* ChatRoomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7820E79E49D85EA9B783F057 /* ChatRoomView.swift */; };
+		27CAAD01D70159C4960F2618 /* CallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2298D924F385EA69568799A /* CallView.swift */; };
+		7ECE5A9ADCFF5A5C98161824 /* PulseChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F4127EFE26589791C8FDD8 /* PulseChatTests.swift */; };
+		8B3176C2B59A5BC196AF2A26 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E864922902E05F9EBFE9888B /* Assets.xcassets */; };
+		2D51F07CC1735504BA119DAA /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 400D220FDE7D595F8CD954F6 /* GoogleService-Info.plist */; };
+		57DAACE2AB165C9E8B453238 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8DDEEEF97FEC50C883725B66 /* FirebaseCore */; };
 		E5BF9DA3BCEE5601BA86C22A /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 9ABB23A4892C5CDC9B4CF8CC /* FirebaseAuth */; };
-		F442B5585CE6545F8907489C /* ChatModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71F3B1CD851954859DA72490 /* ChatModels.swift */; };
+		2FEC2580279B54C090563A7A /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 165F4EB33FFE57758E7D6C10 /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,24 +46,31 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		07C62AEBFE3E53C7ADFD2682 /* TypingIndicatorBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypingIndicatorBubble.swift; sourceTree = "<group>"; };
-		0835B2E43B2153F091DE2725 /* SessionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionViewModel.swift; sourceTree = "<group>"; };
-		0E9474CFF21751E09A78831C /* ConversationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationListView.swift; sourceTree = "<group>"; };
-		201DD5925F845C848F9CE154 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
-		362BB8F5E55859A28AA1FFD4 /* ChatServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatServiceProtocol.swift; sourceTree = "<group>"; };
 		3F8DFD8B92805863AEEEF9D8 /* PulseChat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PulseChat.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		400D220FDE7D595F8CD954F6 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
-		430C52672DB45D0E8962C6DA /* AvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarView.swift; sourceTree = "<group>"; };
+		DC0083454BD654068C66F2DA /* PulseChatTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PulseChatTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E864922902E05F9EBFE9888B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		400D220FDE7D595F8CD954F6 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = GoogleService-Info.plist; sourceTree = "<group>"; };
 		5AAA0BA297055E819DFDB72F /* PulseChatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseChatApp.swift; sourceTree = "<group>"; };
 		71F3B1CD851954859DA72490 /* ChatModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatModels.swift; sourceTree = "<group>"; };
-		75C251EA95455F4FAC53153A /* ConversationListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationListViewModel.swift; sourceTree = "<group>"; };
-		7820E79E49D85EA9B783F057 /* ChatRoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRoomView.swift; sourceTree = "<group>"; };
-		A7F4127EFE26589791C8FDD8 /* PulseChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseChatTests.swift; sourceTree = "<group>"; };
-		A9B0C2039A6D578994186FEE /* ChatRoomViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRoomViewModel.swift; sourceTree = "<group>"; };
-		DC0083454BD654068C66F2DA /* PulseChatTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PulseChatTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		362BB8F5E55859A28AA1FFD4 /* ChatServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatServiceProtocol.swift; sourceTree = "<group>"; };
 		DF594462F94954B181B6F1FC /* FirebaseChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseChatService.swift; sourceTree = "<group>"; };
-		E864922902E05F9EBFE9888B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		25D543ED4FD05A6CBADA1111 /* AttachmentPackager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachmentPackager.swift; sourceTree = "<group>"; };
+		FE9053BAA4F35CE3ADC7BE0E /* VoiceRecorderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceRecorderManager.swift; sourceTree = "<group>"; };
+		0835B2E43B2153F091DE2725 /* SessionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionViewModel.swift; sourceTree = "<group>"; };
+		75C251EA95455F4FAC53153A /* ConversationListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationListViewModel.swift; sourceTree = "<group>"; };
+		A9B0C2039A6D578994186FEE /* ChatRoomViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRoomViewModel.swift; sourceTree = "<group>"; };
+		430C52672DB45D0E8962C6DA /* AvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarView.swift; sourceTree = "<group>"; };
+		07C62AEBFE3E53C7ADFD2682 /* TypingIndicatorBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypingIndicatorBubble.swift; sourceTree = "<group>"; };
 		ED9A9CBC6E1D5D78A7584D09 /* ConnectionStatusBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionStatusBar.swift; sourceTree = "<group>"; };
+		6329E514307E5C57A47CBA1D /* QuickLookPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLookPreview.swift; sourceTree = "<group>"; };
+		70A61498D6D55C72BCEA7955 /* MediaPickers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPickers.swift; sourceTree = "<group>"; };
+		655DB44A2D7151E2BAD07E1C /* MediaSendPreviewSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaSendPreviewSheet.swift; sourceTree = "<group>"; };
+		4BB7A29FBCC252169BDBD34C /* VoiceRecorderSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceRecorderSheet.swift; sourceTree = "<group>"; };
+		201DD5925F845C848F9CE154 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		0E9474CFF21751E09A78831C /* ConversationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationListView.swift; sourceTree = "<group>"; };
+		7820E79E49D85EA9B783F057 /* ChatRoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRoomView.swift; sourceTree = "<group>"; };
+		A2298D924F385EA69568799A /* CallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallView.swift; sourceTree = "<group>"; };
+		A7F4127EFE26589791C8FDD8 /* PulseChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseChatTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -80,60 +94,21 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		0E2DEEED570C511BB9FF6560 = {
+		0E2DEEED570C511BB9FF6560 /* Root */ = {
 			isa = PBXGroup;
 			children = (
 				ABF844EF8DB15D88AB8369AE /* PulseChat */,
 				BE1A81A17DF657668377242F /* PulseChatTests */,
-				67EB092A557453CDAA8F3D73,
+				67EB092A557453CDAA8F3D73 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		67EB092A557453CDAA8F3D73 = {
+		67EB092A557453CDAA8F3D73 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				3F8DFD8B92805863AEEEF9D8 /* PulseChat.app */,
 				DC0083454BD654068C66F2DA /* PulseChatTests.xctest */,
 			);
-			sourceTree = "<group>";
-		};
-		696C461142165CF1AD113363 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				E864922902E05F9EBFE9888B /* Assets.xcassets */,
-				400D220FDE7D595F8CD954F6 /* GoogleService-Info.plist */,
-			);
-			path = Resources;
-			sourceTree = "<group>";
-		};
-		7C9B88F2C2145E66B568D881 /* Services */ = {
-			isa = PBXGroup;
-			children = (
-				362BB8F5E55859A28AA1FFD4 /* ChatServiceProtocol.swift */,
-				DF594462F94954B181B6F1FC /* FirebaseChatService.swift */,
-			);
-			path = Services;
-			sourceTree = "<group>";
-		};
-		9EEE7CD1699B5B43A54CF4C5 /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				A9EFC22D4AA351A1BCE8AD3A /* Components */,
-				201DD5925F845C848F9CE154 /* LoginView.swift */,
-				0E9474CFF21751E09A78831C /* ConversationListView.swift */,
-				7820E79E49D85EA9B783F057 /* ChatRoomView.swift */,
-			);
-			path = Views;
-			sourceTree = "<group>";
-		};
-		A9EFC22D4AA351A1BCE8AD3A /* Components */ = {
-			isa = PBXGroup;
-			children = (
-				430C52672DB45D0E8962C6DA /* AvatarView.swift */,
-				07C62AEBFE3E53C7ADFD2682 /* TypingIndicatorBubble.swift */,
-				ED9A9CBC6E1D5D78A7584D09 /* ConnectionStatusBar.swift */,
-			);
-			path = Components;
 			sourceTree = "<group>";
 		};
 		ABF844EF8DB15D88AB8369AE /* PulseChat */ = {
@@ -149,30 +124,12 @@
 			path = PulseChat;
 			sourceTree = "<group>";
 		};
-		BC47EBF403115A0394EAD9E7 /* ViewModels */ = {
-			isa = PBXGroup;
-			children = (
-				0835B2E43B2153F091DE2725 /* SessionViewModel.swift */,
-				75C251EA95455F4FAC53153A /* ConversationListViewModel.swift */,
-				A9B0C2039A6D578994186FEE /* ChatRoomViewModel.swift */,
-			);
-			path = ViewModels;
-			sourceTree = "<group>";
-		};
 		BC66E5EB27C75ADBB771DEAF /* App */ = {
 			isa = PBXGroup;
 			children = (
 				5AAA0BA297055E819DFDB72F /* PulseChatApp.swift */,
 			);
 			path = App;
-			sourceTree = "<group>";
-		};
-		BE1A81A17DF657668377242F /* PulseChatTests */ = {
-			isa = PBXGroup;
-			children = (
-				A7F4127EFE26589791C8FDD8 /* PulseChatTests.swift */,
-			);
-			path = PulseChatTests;
 			sourceTree = "<group>";
 		};
 		C6B7EFEC783354CCB6CA8E2B /* Models */ = {
@@ -183,27 +140,73 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
+		7C9B88F2C2145E66B568D881 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				362BB8F5E55859A28AA1FFD4 /* ChatServiceProtocol.swift */,
+				DF594462F94954B181B6F1FC /* FirebaseChatService.swift */,
+				25D543ED4FD05A6CBADA1111 /* AttachmentPackager.swift */,
+				FE9053BAA4F35CE3ADC7BE0E /* VoiceRecorderManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		BC47EBF403115A0394EAD9E7 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				0835B2E43B2153F091DE2725 /* SessionViewModel.swift */,
+				75C251EA95455F4FAC53153A /* ConversationListViewModel.swift */,
+				A9B0C2039A6D578994186FEE /* ChatRoomViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		9EEE7CD1699B5B43A54CF4C5 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A9EFC22D4AA351A1BCE8AD3A /* Components */,
+				201DD5925F845C848F9CE154 /* LoginView.swift */,
+				0E9474CFF21751E09A78831C /* ConversationListView.swift */,
+				7820E79E49D85EA9B783F057 /* ChatRoomView.swift */,
+				A2298D924F385EA69568799A /* CallView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A9EFC22D4AA351A1BCE8AD3A /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				430C52672DB45D0E8962C6DA /* AvatarView.swift */,
+				07C62AEBFE3E53C7ADFD2682 /* TypingIndicatorBubble.swift */,
+				ED9A9CBC6E1D5D78A7584D09 /* ConnectionStatusBar.swift */,
+				6329E514307E5C57A47CBA1D /* QuickLookPreview.swift */,
+				70A61498D6D55C72BCEA7955 /* MediaPickers.swift */,
+				655DB44A2D7151E2BAD07E1C /* MediaSendPreviewSheet.swift */,
+				4BB7A29FBCC252169BDBD34C /* VoiceRecorderSheet.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		696C461142165CF1AD113363 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				E864922902E05F9EBFE9888B /* Assets.xcassets */,
+				400D220FDE7D595F8CD954F6 /* GoogleService-Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		BE1A81A17DF657668377242F /* PulseChatTests */ = {
+			isa = PBXGroup;
+			children = (
+				A7F4127EFE26589791C8FDD8 /* PulseChatTests.swift */,
+			);
+			path = PulseChatTests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		64F40A085D385F44BDC1B502 /* PulseChatTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 4B45C2FFC58F506BAB4DB53A /* Build configuration list for PBXNativeTarget "PulseChatTests" */;
-			buildPhases = (
-				F4E013DDB80B5E4AA6CC50FE /* Sources */,
-				94C173CFA7AC51F4BDBC134E /* Frameworks */,
-				2446DB763D0A5A1BB37EFF3A /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				1D7A0938411D55D4AC0F75EB /* PBXTargetDependency */,
-			);
-			name = PulseChatTests;
-			productName = PulseChatTests;
-			productReference = DC0083454BD654068C66F2DA /* PulseChatTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
 		B139160885465718AD6F5C3E /* PulseChat */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = AFE5D2D7233553FEB6429F51 /* Build configuration list for PBXNativeTarget "PulseChat" */;
@@ -226,6 +229,24 @@
 			productReference = 3F8DFD8B92805863AEEEF9D8 /* PulseChat.app */;
 			productType = "com.apple.product-type.application";
 		};
+		64F40A085D385F44BDC1B502 /* PulseChatTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4B45C2FFC58F506BAB4DB53A /* Build configuration list for PBXNativeTarget "PulseChatTests" */;
+			buildPhases = (
+				F4E013DDB80B5E4AA6CC50FE /* Sources */,
+				94C173CFA7AC51F4BDBC134E /* Frameworks */,
+				2446DB763D0A5A1BB37EFF3A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1D7A0938411D55D4AC0F75EB /* PBXTargetDependency */,
+			);
+			name = PulseChatTests;
+			productName = PulseChatTests;
+			productReference = DC0083454BD654068C66F2DA /* PulseChatTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -236,12 +257,12 @@
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					B139160885465718AD6F5C3E = {
+						CreatedOnToolsVersion = 16.0;
+					};
 					64F40A085D385F44BDC1B502 = {
 						CreatedOnToolsVersion = 16.0;
 						TestTargetID = B139160885465718AD6F5C3E;
-					};
-					B139160885465718AD6F5C3E = {
-						CreatedOnToolsVersion = 16.0;
 					};
 				};
 			};
@@ -257,7 +278,7 @@
 			packageReferences = (
 				62967E93214F50B9986F3BC9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
-			productRefGroup = 67EB092A557453CDAA8F3D73;
+			productRefGroup = 67EB092A557453CDAA8F3D73 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -268,19 +289,19 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		2446DB763D0A5A1BB37EFF3A /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		670C5BCDDDD7506FB1C14C69 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				8B3176C2B59A5BC196AF2A26 /* Assets.xcassets in Resources */,
 				2D51F07CC1735504BA119DAA /* GoogleService-Info.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2446DB763D0A5A1BB37EFF3A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -295,15 +316,22 @@
 				F442B5585CE6545F8907489C /* ChatModels.swift in Sources */,
 				320B0ABA59FF52F78C7289DF /* ChatServiceProtocol.swift in Sources */,
 				49F393F6FBF2562ABB7A1299 /* FirebaseChatService.swift in Sources */,
+				E03F87EC69AF5A6584912D96 /* AttachmentPackager.swift in Sources */,
+				BB71A9C69BD25F60B8B0009B /* VoiceRecorderManager.swift in Sources */,
 				7A05CE4F6EFC535DAE56151A /* SessionViewModel.swift in Sources */,
 				64464E274CE85F6D97D6D3D6 /* ConversationListViewModel.swift in Sources */,
 				228229FF63725C6F88454295 /* ChatRoomViewModel.swift in Sources */,
 				09F4063492F9570B877F0E1D /* AvatarView.swift in Sources */,
 				913FA68F9FAD53EABF3AFFCE /* TypingIndicatorBubble.swift in Sources */,
 				66D02A3541095D23A3E17416 /* ConnectionStatusBar.swift in Sources */,
+				9B0457F09AF05F64B57B188E /* QuickLookPreview.swift in Sources */,
+				AD7FFAFEEA145254960BDD5B /* MediaPickers.swift in Sources */,
+				899212F903105593B069268A /* MediaSendPreviewSheet.swift in Sources */,
+				B029082FEEEB5FF78B4524D8 /* VoiceRecorderSheet.swift in Sources */,
 				3325F46B4CD353FFA607A7CD /* LoginView.swift in Sources */,
 				AEA995E06460576AAC3DAB89 /* ConversationListView.swift in Sources */,
 				BBA2EDBC9A535BA0915D2E37 /* ChatRoomView.swift in Sources */,
+				27CAAD01D70159C4960F2618 /* CallView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -326,60 +354,6 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		3EB4C635207C56EEB1CA806A /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 64H45V8N7J;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pulsechat.app;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		4D535114E267532DB603EA45 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 64H45V8N7J;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pulsechat.app;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
 		6C3EE66D7200583E811D25F8 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -387,17 +361,17 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_TESTABILITY = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				ONLY_ACTIVE_ARCH = YES;
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
 		};
@@ -408,14 +382,84 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SDKROOT = iphoneos;
-				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_VERSION = 5.0;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		4D535114E267532DB603EA45 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = 64H45V8N7J;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "PulseChat uses your camera to take photos/videos and make video calls.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PulseChat uses your microphone to record voice notes and make voice or video calls.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "PulseChat accesses your photo library so you can share photos and videos in chats.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pulsechat.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		3EB4C635207C56EEB1CA806A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = 64H45V8N7J;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "PulseChat uses your camera to take photos/videos and make video calls.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PulseChat uses your microphone to record voice notes and make voice or video calls.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "PulseChat accesses your photo library so you can share photos and videos in chats.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pulsechat.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -424,13 +468,17 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pulsechat.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PulseChat.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PulseChat";
 			};
 			name = Debug;
@@ -440,13 +488,17 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pulsechat.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PulseChat.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PulseChat";
 			};
 			name = Release;
@@ -454,15 +506,6 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		4B45C2FFC58F506BAB4DB53A /* Build configuration list for PBXNativeTarget "PulseChatTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				D7763B6F40035E8FA7A459CC /* Debug */,
-				FEA1A052B8B1532EB7A21098 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		A11859E4B707589CBD557509 /* Build configuration list for PBXProject "PulseChat" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -481,6 +524,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		4B45C2FFC58F506BAB4DB53A /* Build configuration list for PBXNativeTarget "PulseChatTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D7763B6F40035E8FA7A459CC /* Debug */,
+				FEA1A052B8B1532EB7A21098 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -495,11 +547,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		165F4EB33FFE57758E7D6C10 /* FirebaseFirestore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 62967E93214F50B9986F3BC9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseFirestore;
-		};
 		8DDEEEF97FEC50C883725B66 /* FirebaseCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 62967E93214F50B9986F3BC9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
@@ -509,6 +556,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 62967E93214F50B9986F3BC9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAuth;
+		};
+		165F4EB33FFE57758E7D6C10 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 62967E93214F50B9986F3BC9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

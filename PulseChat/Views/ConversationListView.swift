@@ -40,6 +40,19 @@ struct ConversationListView: View {
                                     .tint(.blue)
                                 }
                             }
+                            .contextMenu {
+                                Button {
+                                    viewModel.startCall(in: conversation, type: .audio)
+                                } label: {
+                                    Label("Voice Call", systemImage: "phone.fill")
+                                }
+
+                                Button {
+                                    viewModel.startCall(in: conversation, type: .video)
+                                } label: {
+                                    Label("Video Call", systemImage: "video.fill")
+                                }
+                            }
                         }
                     }
                     .listStyle(.plain)
@@ -53,6 +66,7 @@ struct ConversationListView: View {
                         if let user = session.currentUser {
                             Label("Signed in as \(user.displayName)", systemImage: "person.circle")
                         }
+                        Label(appVersionLabel, systemImage: "info.circle")
                         if !viewModel.connectionState.isConnected {
                             Button {
                                 viewModel.reconnectNow()
@@ -116,6 +130,12 @@ struct ConversationListView: View {
                 }
             }
         }
+    }
+
+    private var appVersionLabel: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"
+        return "PulseChat v\(version) (\(build))"
     }
 
     private var filterHeader: some View {

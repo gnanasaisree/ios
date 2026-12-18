@@ -70,4 +70,8 @@ final class ConversationListViewModel: ObservableObject {
     func createConversation(title: String, participants: [User], isGroup: Bool) -> Conversation {
         chatService.createConversation(title: title, participants: participants, isGroup: isGroup)
     }
+
+    func startCall(in conversation: Conversation, type: CallType) {
+        chatService.startCall(in: conversation, type: type)
+    }
 }

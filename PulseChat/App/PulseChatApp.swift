@@ -34,5 +34,16 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.25), value: session.currentUser != nil)
+        .fullScreenCover(item: $session.activeCall) { call in
+            if let uid = session.currentUser?.id {
+                CallView(
+                    call: call,
+                    currentUserID: uid,
+                    onAnswer: { session.answerActiveCall() },
+                    onDecline: { session.declineActiveCall() },
+                    onEnd: { session.endActiveCall() }
+                )
+            }
+        }
     }
 }

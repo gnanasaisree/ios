@@ -17,7 +17,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Conversations & messages
+    // Conversations, messages & chunked attachments
     match /conversations/{conversationId} {
       allow read: if isSignedIn() && isConversationParticipant(resource.data);
 
@@ -43,6 +43,30 @@ service cloud.firestore {
           get(/databases/$(database)/documents/conversations/$(conversationId)).data
         );
       }
+
+      match /attachments/{attachmentId}/chunks/{chunkId} {
+        allow read: if isSignedIn() && isConversationParticipant(
+          get(/databases/$(database)/documents/conversations/$(conversationId)).data
+        );
+
+        allow create: if isSignedIn()
+          && isConversationParticipant(
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data
+          )
+          && request.resource.data.index is int
+          && request.resource.data.data is bytes;
+      }
+    }
+
+    // Voice & video call signaling
+    match /calls/{callId} {
+      allow read: if isSignedIn() && isConversationParticipant(resource.data);
+
+      allow create: if isSignedIn()
+        && request.auth.uid == request.resource.data.callerID
+        && request.auth.uid in request.resource.data.participantIDs;
+
+      allow update: if isSignedIn() && isConversationParticipant(resource.data);
     }
   }
 }
