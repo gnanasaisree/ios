@@ -34,7 +34,7 @@ struct RootView: View {
         Group {
             switch router.route {
             case .splash:
-                SplashView(viewModel: container.makeSplashViewModel(skipOnboarding: router.isSkippingOnboarding)) { destination in
+                SplashView(viewModel: container.makeSplashViewModel()) { destination in
                     router.finishLaunch(destination)
                 }
                 .transition(.opacity)
@@ -68,12 +68,11 @@ struct RootView: View {
                     onBack: { router.onboardingBack() }
                 )
                 .transition(.opacity)
-            case .onboarding(let step):
-                OnboardingPlaceholderView(
-                    step: step,
-                    onBack: { router.onboardingBack() },
-                    onSkip: { router.skipOnboardingForNow() },
-                    onSignOut: { router.signOut() }
+            case .onboarding(.location):
+                LocationView(
+                    viewModel: container.makeLocationViewModel(),
+                    onFinished: { router.locationSaved() },
+                    onBack: { router.onboardingBack() }
                 )
                 .transition(.opacity)
             case .main:

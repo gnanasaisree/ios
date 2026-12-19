@@ -568,7 +568,7 @@ final class PulseChatTests: XCTestCase {
         XCTAssertEqual(router.route, .splash)
     }
 
-    func testRouterMovesFromIdentityToInterestsAndCanSkip() {
+    func testRouterMovesFromIdentityToInterests() {
         let auth = AuthServiceStub()
         auth.userIDSubject.send("uid-new")
         let session = SessionViewModel(chatService: TestChatServiceStub())
@@ -582,14 +582,22 @@ final class PulseChatTests: XCTestCase {
         XCTAssertEqual(router.route, .onboarding(.identity))
         router.onboardingBack()
         XCTAssertEqual(router.route, .onboarding(.identity), "Back on the first step stays there")
+    }
 
-        router.identitySaved()
-        router.skipOnboardingForNow()
-        XCTAssertEqual(router.route, .splash)
-        XCTAssertTrue(router.isSkippingOnboarding)
+    func testRouterFinishesOnboardingAfterLocation() {
+        let auth = AuthServiceStub()
+        auth.userIDSubject.send("uid-new")
+        let session = SessionViewModel(chatService: TestChatServiceStub())
+        let router = AppRouter(session: session, authService: auth)
 
-        router.signOut()
-        XCTAssertFalse(router.isSkippingOnboarding)
+        router.finishLaunch(.onboarding(.interests))
+        router.locationSaved()
+        XCTAssertEqual(router.route, .onboarding(.interests), "Only the location step finishes onboarding")
+
+        router.interestsSaved()
+        XCTAssertEqual(router.route, .onboarding(.location))
+        router.locationSaved()
+        XCTAssertEqual(router.route, .splash, "The launch check runs again and now goes to the app")
     }
 
     func testRouterMovesFromInterestsToLocationAndBackToIdentity() {

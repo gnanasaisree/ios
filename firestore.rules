@@ -1,9 +1,11 @@
 rules_version = '2';
 
-// PulseChat rules: version 6 (2026-12-19)
+// PulseChat rules: version 7 (2026-12-19)
 // Bump the version and add a line below on every change, and publish this file
 // in the Firebase console (Firestore → Rules) right after, so the live rules match it.
 //
+// 7  2026-12-19  S3b location: private geohash (5 characters) and maxDistanceKm (5, 10, 25 or 50);
+//                the app can't set campusVerified; onboardingComplete needs age plus a location or a verified campus.
 // 6  2026-12-19  S3 interests: users.interests is 3–4 short strings; users.icebreaker is { promptID, answer }.
 // 5  2026-12-19  Google-only sign-in, one unique username: usernames hold no email, need sign-in to read,
 //                reserved names; users.username/displayName must equal the claimed username; handles removed.
@@ -69,6 +71,31 @@ service cloud.firestore {
             && data.icebreaker.answer.size() >= 1 && data.icebreaker.answer.size() <= 200);
     }
 
+    // S3b: a 5-character geohash (a cell of about 5 km). Keep in step with Geohash.isValidStored in the app.
+    function isValidGeohash(data) {
+      return !('geohash' in data)
+        || (data.geohash is string && data.geohash.matches('^[0-9bcdefghjkmnpqrstuvwxyz]{5}$'));
+    }
+
+    // S3b "Show people within". Keep in step with MatchDistance.options in the app.
+    function isValidDistance(data) {
+      return !('maxDistanceKm' in data) || data.maxDistanceKm in [5, 10, 25, 50];
+    }
+
+    // campusVerified is set only by campus verification (not built yet), never by the app itself.
+    function keepsCampusVerified() {
+      let before = resource == null ? false : resource.data.get('campusVerified', false);
+      return request.resource.data.get('campusVerified', false) == before;
+    }
+
+    // Onboarding can be marked complete only with an age, and either a location and distance
+    // (Nearby) or a verified campus (My campus only).
+    function canCompleteOnboarding(data) {
+      return data.get('onboardingComplete', false) != true
+        || ('age' in data
+            && (('geohash' in data && 'maxDistanceKm' in data) || data.get('campusVerified', false) == true));
+    }
+
     // Public profile: username, displayName (= username), avatar colour, presence, interests, icebreaker.
     match /users/{userId} {
       allow read: if isSignedIn();
@@ -84,7 +111,11 @@ service cloud.firestore {
         allow read, delete: if isSignedIn() && request.auth.uid == userId;
         allow create, update: if isSignedIn() && request.auth.uid == userId
           && (!('age' in request.resource.data)
-              || (request.resource.data.age is int && request.resource.data.age >= 18));
+              || (request.resource.data.age is int && request.resource.data.age >= 18))
+          && isValidGeohash(request.resource.data)
+          && isValidDistance(request.resource.data)
+          && keepsCampusVerified()
+          && canCompleteOnboarding(request.resource.data);
       }
     }
 

@@ -83,6 +83,31 @@ struct InterestsDetails: Equatable {
     var answer: String
 }
 
+/// S3b "Show people within": how far away a match may be. Private: used only for matching.
+/// 5 km is the smallest step because the stored location is a 5-character geohash (a cell of about 5 km).
+/// Keep `options` in step with `isValidDistance()` in `firestore.rules`.
+enum MatchDistance {
+    static let options = [5, 10, 25, 50]
+    static let defaultKm = 10
+}
+
+/// What S3b saves. With location: an approximate geohash and a distance.
+/// Campus only (location denied, campus verified): both nil, and the user matches on My campus only.
+struct LocationChoice: Equatable {
+    var geohash: String?
+    var maxDistanceKm: Int?
+
+    static func campusOnly() -> LocationChoice {
+        LocationChoice(geohash: nil, maxDistanceKm: nil)
+    }
+}
+
+/// What S3b needs to open: the saved distance, if any, and whether My campus is available instead.
+struct SavedLocation: Equatable {
+    var maxDistanceKm: Int?
+    var isCampusVerified: Bool
+}
+
 enum ProfileError: Error, Equatable {
     case tooYoung
     case offline
@@ -111,11 +136,18 @@ protocol ProfileServiceProtocol: AnyObject {
 
     /// Saves S3 to the public profile. During onboarding it also marks step 3 (location) as next.
     func saveInterests(_ details: InterestsDetails) -> AnyPublisher<Void, ProfileError>
+
+    /// What S3b saved before, and whether the campus email is verified.
+    func loadLocation() -> AnyPublisher<SavedLocation, ProfileError>
+
+    /// Saves S3b to the private profile and marks onboarding complete.
+    func saveLocation(_ choice: LocationChoice) -> AnyPublisher<Void, ProfileError>
 }
 
 /// Firestore layout:
 /// - `users/{uid}` (public): interests, icebreaker { promptID, answer } (plus username, set at sign-up).
-/// - `users/{uid}/private/profile` (owner only): age, gender, showMe, onboardingStep, onboardingComplete.
+/// - `users/{uid}/private/profile` (owner only): age, gender, showMe, geohash, maxDistanceKm,
+///   campusVerified, onboardingStep, onboardingComplete.
 final class FirebaseProfileService: ProfileServiceProtocol {
     private let db: Firestore
 
@@ -257,6 +289,66 @@ final class FirebaseProfileService: ProfileServiceProtocol {
                 }
                 return nil
             }) { _, error in
+                if let error {
+                    promise(.failure(Self.profileError(from: error)))
+                } else {
+                    promise(.success(()))
+                }
+            }
+        }
+        .eraseToAnyPublisher()
+    }
+
+    func loadLocation() -> AnyPublisher<SavedLocation, ProfileError> {
+        guard let uid = Auth.auth().currentUser?.uid else {
+            return Just(SavedLocation(maxDistanceKm: nil, isCampusVerified: false))
+                .setFailureType(to: ProfileError.self)
+                .eraseToAnyPublisher()
+        }
+        let privateRef = db.collection("users").document(uid).collection("private").document("profile")
+
+        return Future<SavedLocation, ProfileError> { promise in
+            privateRef.getDocument { snapshot, error in
+                if let error {
+                    promise(.failure(Self.profileError(from: error)))
+                    return
+                }
+                let data = snapshot?.data() ?? [:]
+                let distance = (data["maxDistanceKm"] as? Int).flatMap { MatchDistance.options.contains($0) ? $0 : nil }
+                promise(.success(SavedLocation(
+                    maxDistanceKm: distance,
+                    isCampusVerified: data["campusVerified"] as? Bool ?? false
+                )))
+            }
+        }
+        .eraseToAnyPublisher()
+    }
+
+    func saveLocation(_ choice: LocationChoice) -> AnyPublisher<Void, ProfileError> {
+        switch (choice.geohash, choice.maxDistanceKm) {
+        case (nil, nil):
+            break
+        case let (hash?, distance?) where Geohash.isValidStored(hash) && MatchDistance.options.contains(distance):
+            break
+        default:
+            return Fail(error: .failed("Invalid location or distance.")).eraseToAnyPublisher()
+        }
+        guard let uid = Auth.auth().currentUser?.uid else {
+            return Fail(error: .failed("Not signed in.")).eraseToAnyPublisher()
+        }
+
+        let privateRef = db.collection("users").document(uid).collection("private").document("profile")
+        // Campus only clears any location saved earlier, so an old position isn't used for Nearby.
+        let fields: [String: Any] = [
+            "geohash": choice.geohash ?? FieldValue.delete(),
+            "maxDistanceKm": choice.maxDistanceKm ?? FieldValue.delete(),
+            "onboardingStep": OnboardingStep.location.rawValue,
+            "onboardingComplete": true,
+            "updatedAt": FieldValue.serverTimestamp()
+        ]
+
+        return Future<Void, ProfileError> { promise in
+            privateRef.setData(fields, merge: true) { error in
                 if let error {
                     promise(.failure(Self.profileError(from: error)))
                 } else {

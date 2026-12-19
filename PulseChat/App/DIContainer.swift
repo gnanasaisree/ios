@@ -15,19 +15,22 @@ final class DIContainer {
     let launchService: LaunchServiceProtocol
     let authService: AuthServiceProtocol
     let profileService: ProfileServiceProtocol
+    let locationService: LocationServiceProtocol
 
     init(
         featureFlags: FeatureFlags,
         chatService: ChatServiceProtocol,
         launchService: LaunchServiceProtocol,
         authService: AuthServiceProtocol,
-        profileService: ProfileServiceProtocol
+        profileService: ProfileServiceProtocol,
+        locationService: LocationServiceProtocol
     ) {
         self.featureFlags = featureFlags
         self.chatService = chatService
         self.launchService = launchService
         self.authService = authService
         self.profileService = profileService
+        self.locationService = locationService
     }
 
     /// The real Firebase-backed services. Call only after `FirebaseApp.configure()`.
@@ -37,15 +40,15 @@ final class DIContainer {
             chatService: FirebaseChatService(),
             launchService: FirebaseLaunchService(),
             authService: FirebaseAuthService(),
-            profileService: FirebaseProfileService()
+            profileService: FirebaseProfileService(),
+            locationService: CoreLocationService()
         )
     }
 
-    /// `skipOnboarding`: the temporary "Skip to the app for now" on screens not built yet.
-    func makeSplashViewModel(skipOnboarding: Bool = false) -> SplashViewModel {
+    func makeSplashViewModel() -> SplashViewModel {
         SplashViewModel(
             launchService: launchService,
-            onboardingEnabled: featureFlags.onboardingEnabled && !skipOnboarding
+            onboardingEnabled: featureFlags.onboardingEnabled
         )
     }
 
@@ -55,6 +58,10 @@ final class DIContainer {
 
     func makeInterestsViewModel() -> InterestsViewModel {
         InterestsViewModel(profileService: profileService)
+    }
+
+    func makeLocationViewModel() -> LocationViewModel {
+        LocationViewModel(profileService: profileService, locationService: locationService)
     }
 
     func makeSignInViewModel() -> SignInViewModel {

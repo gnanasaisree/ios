@@ -26,7 +26,7 @@
 | BUG-18, 19 | Open | Dormant / plan. |
 
 **New since `fb0e00e`:**
-- 🟡 **Skip to the app for now** (onboarding placeholder) is held only in memory, so relaunching sends the user back to onboarding. Remove it before release.
+- ✅ **Skip to the app for now** removed: S3b (location) finishes onboarding for real.
 - 🟢 The age field is a menu with 82 rows; the design shows a stepper.
 - ✅ Re-saving S2 after onboarding no longer resets the onboarding progress.
 - ✅ The public profile rule now requires `username` and `displayName` to equal the claimed username, so nobody can show a different name.

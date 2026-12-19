@@ -10,6 +10,9 @@ final class ProfileServiceStub: ProfileServiceProtocol {
     var savedInterests: InterestsDetails?
     var saveInterestsResult: Result<Void, ProfileError> = .success(())
     private(set) var interestsSaveRequests: [InterestsDetails] = []
+    var savedLocation = SavedLocation(maxDistanceKm: nil, isCampusVerified: false)
+    var saveLocationResult: Result<Void, ProfileError> = .success(())
+    private(set) var locationSaveRequests: [LocationChoice] = []
 
     func loadIdentity() -> AnyPublisher<IdentityDetails?, ProfileError> {
         Just(saved).setFailureType(to: ProfileError.self).eraseToAnyPublisher()
@@ -27,6 +30,15 @@ final class ProfileServiceStub: ProfileServiceProtocol {
     func saveInterests(_ details: InterestsDetails) -> AnyPublisher<Void, ProfileError> {
         interestsSaveRequests.append(details)
         return saveInterestsResult.publisher.eraseToAnyPublisher()
+    }
+
+    func loadLocation() -> AnyPublisher<SavedLocation, ProfileError> {
+        Just(savedLocation).setFailureType(to: ProfileError.self).eraseToAnyPublisher()
+    }
+
+    func saveLocation(_ choice: LocationChoice) -> AnyPublisher<Void, ProfileError> {
+        locationSaveRequests.append(choice)
+        return saveLocationResult.publisher.eraseToAnyPublisher()
     }
 }
 

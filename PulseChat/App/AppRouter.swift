@@ -40,8 +40,6 @@ enum AppRoute: Equatable {
 /// and any later sign-out goes back to S1.
 final class AppRouter: ObservableObject {
     @Published private(set) var route: AppRoute = .splash
-    /// Set by "Skip to the app for now" on onboarding screens that aren't built yet. Lasts until sign-out.
-    @Published private(set) var isSkippingOnboarding = false
 
     private let session: SessionViewModel
     private let authService: AuthServiceProtocol?
@@ -133,15 +131,15 @@ final class AppRouter: ObservableObject {
         route = .onboarding(previous)
     }
 
-    /// Temporary, until the location step exists: run the launch check again without onboarding, to reach the app.
-    func skipOnboardingForNow() {
-        isSkippingOnboarding = true
-        route = .splash
+    /// S3b saved and onboarding is complete: run the launch check again, which now goes to the app.
+    func locationSaved() {
+        if route == .onboarding(.location) {
+            route = .splash
+        }
     }
 
     /// Signs out from any screen, including ones where the chat session was never connected.
     func signOut() {
-        isSkippingOnboarding = false
         session.signOut()
         authService?.signOut()
         route = .signIn

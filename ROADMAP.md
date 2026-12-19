@@ -18,9 +18,9 @@ This file has two parts:
 |---|---|---|
 | S0 | Splash (loading and routing) | 🟡 Code written and unit-tested, needs a manual check in the app |
 | S1 | Sign in | 🟡 Rebuilt to the original design: Google, plus a separate email/username screen. Builds and unit tests pass; sign-in not tested against Firebase yet |
-| S2 | Your identity (onboarding 1/3) | ⬜ Not started |
-| S3 | Interests and icebreaker (onboarding 2/3) | ⬜ Not started |
-| S3b | Location permission (onboarding 3/3) | ⬜ Not started |
+| S2 | Your identity (onboarding 1/3) | 🟡 Built; campus email verification still "Coming soon" |
+| S3 | Interests and icebreaker (onboarding 2/3) | 🟡 Built and unit-tested, needs a manual check in the app |
+| S3b | Location and distance (onboarding 3/3) | 🟡 Built and unit-tested, needs a manual check in the app |
 | S4 | Match tab | ⬜ Not started |
 | S5 | Searching | ⬜ Not started |
 | S6 | Match found (sheet) | ⬜ Not started |
@@ -145,11 +145,15 @@ Without Cloud Functions, each job the server would have done moves into the app,
 - [ ] Icebreaker prompts from Remote Config, 100-character limit
 - [ ] Save progress (`onboardingStep = 3`)
 
-### S3b · Location (onboarding 3/3) ⬜
-- [ ] Explain why the app needs location, then request "When in use" permission
-- [ ] Round coordinates to about 1 km and store a geohash
-- [ ] Handle a denied permission (campus-only mode, or open Settings)
-- [ ] Set `onboardingComplete = true` → main tabs
+### S3b · Location (onboarding 3/3) 🟡
+- [x] Explain why the app needs location, then request "When in use" permission (approximate accuracy by default)
+- [x] Store only a 5-character geohash (about 5 km) on the private profile, never coordinates
+- [x] "Show people within" slider: 5 · 10 · 25 · 50 km, default 10, saved as `maxDistanceKm` (private)
+- [x] Handle a denied permission: Open Settings, or My campus only when the campus is verified
+- [x] Set `onboardingComplete = true` → main app; "Skip to the app for now" removed
+- [x] Rules v7: geohash and distance checked, `campusVerified` can't be set by the app
+- [ ] Publish rules v7 in the Firebase console
+- [ ] Test on a device: allow, deny, Settings round trip, Back to S3
 
 ### S4 · Match tab ⬜
 **Sections:** "Match" title · Nearby / My campus segmented control · pulsing **Start** button · "● 1,284 minds online nearby" · "You show up as…" card · tab bar (Match / Chats with badge / Settings)
@@ -157,12 +161,14 @@ Without Cloud Functions, each job the server would have done moves into the app,
 - [ ] Presence heartbeat (`lastActive`) and the live online count
 - [ ] `MatchViewModel`: mode, onlineCount, startSearch()
 - [ ] `MainTabView` with an unread badge on Chats
+- [ ] Online count only counts people within the user's `maxDistanceKm` (S3b)
 
 ### S5 · Searching ⬜
 **Sections:** "Nearby" title · animated radar · "Finding a mind that clicks…" · "Matching on …" · **Cancel**
 - [ ] Write your `matchQueue/{uid}` entry, look for a partner (see "Spark plan: what runs where"), and listen on your entry for `matchedWith` in case someone else claims you first
 - [ ] Cancel deletes your queue entry. Delete it too when the app goes to the background.
 - [ ] About 60 s timeout with a "Try again" state
+- [ ] Nearby matches only people each within the other's `maxDistanceKm` (geohash cells covering the radius)
 
 ### S6 · Match found (sheet) ⬜
 **Sections:** Skip · ✕ · initials avatar with online dot · handle · "~3 km away" pill · their icebreaker · "You both like" chips · request note · reply composer
@@ -204,6 +210,7 @@ Without Cloud Functions, each job the server would have done moves into the app,
 ### S12 · Settings ⬜
 **Sections:** **You** (Handle, Interests and icebreaker, Campus, Match preferences) · **Privacy** (Show approximate distance, Typing indicators, Read receipts, Requests from) · **Account** (Blocked people, Delete account)
 - [ ] Settings write to `users/{uid}/private/profile.settings` and are respected by the app and the rules
+- [ ] Match preferences: change the "Show people within" distance (same 5 · 10 · 25 · 50 km steps as S3b)
 - [ ] Blocked people list with unblock
 - [ ] Delete account → confirmation → delete the user's documents, then the Auth account
 - [ ] Sign out

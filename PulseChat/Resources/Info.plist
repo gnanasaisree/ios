@@ -8,6 +8,9 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<!-- S3b: ask for approximate location by default. The app stores only a 5-character geohash. -->
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<!-- Email apps for "Open email app" (Core/MailApps.swift). -->

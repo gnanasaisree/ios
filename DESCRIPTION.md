@@ -35,7 +35,8 @@ Onboarding (first launch)
 ├── 1. Sign in          Continue with Google
 ├── 1b. Choose a username   Unique, permanent, the only public name
 ├── 2. Your identity    Age · I am · Show me · Campus email               (1 of 3)
-└── 3. Interests        Pick 3–4 tags · Icebreaker prompt + answer        (2 of 3)
+├── 3. Interests        Pick 3–4 tags · Icebreaker prompt + answer        (2 of 3)
+└── 3b. Location        Allow approximate location · Show people within  (3 of 3)
 
 Main app: tab bar
 ├── Match      Nearby / My campus · Start → Searching → Match found (sheet)
@@ -81,7 +82,13 @@ Main app: tab bar
 - Prompts (built into the app for now): A perfect Sunday… · Best late night food is… · My unpopular opinion… · The song I have on repeat… · I could talk for hours about… · A small thing that makes my day… · Next place I want to go… · My comfort show is…
 - The design's footer *"Location is approximate…"* moves to the location step, where it belongs.
 
-> The step counter reads "of 3", but only 2 steps are drawn. The third step is still to be defined. It is likely the location or notification permission.
+**3b · Location** (3 of 3; no mockup, built from the design system in the style of steps 2 and 3)
+- Explains why: *"Pulsechat uses your approximate location to match you with people around you."* Footer: *"Location is approximate. Others see '~3 km away', never your exact spot."*
+- **Allow location** shows the system "When in use" prompt, at approximate accuracy by default.
+- Once allowed: a **Show people within** slider with steps 5 · 10 · 25 · 50 km (default 10 km), then **Finish setup**.
+- Only a 5-character geohash (a cell of about 5 km) and the distance are saved, on the private profile. Exact coordinates are never stored. 5 km is the smallest step for that reason.
+- A match needs each person to be inside the other's distance.
+- Denied: **Open Settings**. If the campus email is verified, **Continue with My campus only** also finishes onboarding, with no location saved.
 
 ### Match tab
 
@@ -183,15 +190,15 @@ The current `PulseChat` code is a general Firebase chat app. Here is how it comp
 | Calls | Voice/video call UI (signalling only) | Not in the design |
 | Safety | None | Report, block, blocked list, delete chat, delete account |
 | Privacy toggles | None | Distance, typing, read receipts, who can send requests |
-| Location | `LocationShareManager.swift` (empty) | Approximate location for Nearby matching |
+| Location | `LocationService` (approximate, one fix, stored as a 5-character geohash) | Approximate location for Nearby matching |
 | Navigation | Single list + chat stack | Tab bar: Match · Chats · Settings |
 
 ## 8. Open questions
 
-1. What is the third onboarding step? It is probably location permission, notifications or a review screen.
+1. ~~What is the third onboarding step?~~ **Decided:** location permission with a distance slider (3b).
 2. Should media and calls stay as features unlocked after a request is accepted, or be removed to match "No photos, ever"?
 3. What is the full prompt list for icebreakers, and can users change their answer later? Settings suggests yes.
-4. What matching radius should Nearby use, and how should the distance bands be rounded?
+4. ~~What matching radius should Nearby use?~~ **Decided:** the user picks 5, 10, 25 or 50 km on step 3b; both people must be within each other's distance. Still open: how distance bands are rounded on cards.
 5. Do requests expire? Can a skipped match reappear?
 6. Is campus verification an email OTP or a magic link?
 7. What does Delete account remove? This needs a data retention policy.
