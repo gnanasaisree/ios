@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B1E7A0C1D2E3F4051627380B /* Handle.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627380C /* Handle.swift */; };
+		B1E7A0C1D2E3F4051627380F /* IdentityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273810 /* IdentityView.swift */; };
+		B1E7A0C1D2E3F40516273811 /* IdentityViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273812 /* IdentityViewModel.swift */; };
+		B1E7A0C1D2E3F40516273813 /* IdentityViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273814 /* IdentityViewModelTests.swift */; };
+		B1E7A0C1D2E3F4051627380D /* ProfileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627380E /* ProfileService.swift */; };
 		09F4063492F9570B877F0E1D /* AvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 430C52672DB45D0E8962C6DA /* AvatarView.swift */; };
 		17756D40DDDD52C4BFBF921B /* PulseChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AAA0BA297055E819DFDB72F /* PulseChatApp.swift */; };
 		196FAE937DAB432890238606 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1F20C0FF2094E86AB35A3B3 /* SplashView.swift */; };
@@ -66,6 +71,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B1E7A0C1D2E3F4051627380C /* Handle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Handle.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273810 /* IdentityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityView.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273812 /* IdentityViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityViewModel.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273814 /* IdentityViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityViewModelTests.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F4051627380E /* ProfileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileService.swift; sourceTree = "<group>"; };
 		021796CBF6F849C5AF8B9454 /* SplashViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewModelTests.swift; sourceTree = "<group>"; };
 		07C62AEBFE3E53C7ADFD2682 /* TypingIndicatorBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypingIndicatorBubble.swift; sourceTree = "<group>"; };
 		0835B2E43B2153F091DE2725 /* SessionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionViewModel.swift; sourceTree = "<group>"; };
@@ -167,6 +177,7 @@
 			isa = PBXGroup;
 			children = (
 				F6EA6948820F45FCB93C1D13 /* AuthService.swift */,
+				B1E7A0C1D2E3F4051627380E /* ProfileService.swift */,
 				2E95990ED08E407C9CF4FDF6 /* LaunchService.swift */,
 				362BB8F5E55859A28AA1FFD4 /* ChatServiceProtocol.swift */,
 				DF594462F94954B181B6F1FC /* FirebaseChatService.swift */,
@@ -181,6 +192,7 @@
 			children = (
 				3C17B6273EF24C8FBFC345E4 /* AppVersion.swift */,
 				B1E7A0C1D2E3F40516273806 /* MailApps.swift */,
+				B1E7A0C1D2E3F4051627380C /* Handle.swift */,
 				8C394BF05F514E99A397F507 /* DesignSystem.swift */,
 			);
 			path = Core;
@@ -275,6 +287,7 @@
 			isa = PBXGroup;
 			children = (
 				A922C1B9C9EA425BA64F83C0 /* SignInViewModelTests.swift */,
+				B1E7A0C1D2E3F40516273814 /* IdentityViewModelTests.swift */,
 				021796CBF6F849C5AF8B9454 /* SplashViewModelTests.swift */,
 				A7F4127EFE26589791C8FDD8 /* PulseChatTests.swift */,
 			);
@@ -303,6 +316,8 @@
 			isa = PBXGroup;
 			children = (
 				F9A65C3FA6F04BEC99D5AE03 /* OnboardingPlaceholderView.swift */,
+				B1E7A0C1D2E3F40516273810 /* IdentityView.swift */,
+				B1E7A0C1D2E3F40516273812 /* IdentityViewModel.swift */,
 			);
 			path = Onboarding;
 			sourceTree = "<group>";
@@ -427,6 +442,10 @@
 				B1E7A0C1D2E3F40516273803 /* VerifyEmailViewModel.swift in Sources */,
 				B1E7A0C1D2E3F40516273801 /* VerifyEmailView.swift in Sources */,
 				7A06D22590224CAC9AD8B6F4 /* AuthService.swift in Sources */,
+				B1E7A0C1D2E3F4051627380B /* Handle.swift in Sources */,
+				B1E7A0C1D2E3F4051627380F /* IdentityView.swift in Sources */,
+				B1E7A0C1D2E3F40516273811 /* IdentityViewModel.swift in Sources */,
+				B1E7A0C1D2E3F4051627380D /* ProfileService.swift in Sources */,
 				A0FA63B380E4402C91062ACC /* OnboardingPlaceholderView.swift in Sources */,
 				3EA2B309F29A4322A4145E52 /* SplashViewModel.swift in Sources */,
 				196FAE937DAB432890238606 /* SplashView.swift in Sources */,
@@ -462,6 +481,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E1571464BDEA4D61BECFB7D4 /* SignInViewModelTests.swift in Sources */,
+				B1E7A0C1D2E3F40516273813 /* IdentityViewModelTests.swift in Sources */,
 				71DF7F89AE3F497481D40697 /* SplashViewModelTests.swift in Sources */,
 				7ECE5A9ADCFF5A5C98161824 /* PulseChatTests.swift in Sources */,
 			);

@@ -10,16 +10,41 @@ service cloud.firestore {
       return convoData != null && request.auth.uid in convoData.participantIDs;
     }
 
-    // User presence & profile documents
+    // A handle on the public profile must be one this account has reserved in `handles`.
+    function ownsHandleIfSet() {
+      return !('handle' in request.resource.data)
+        || getAfter(/databases/$(database)/documents/handles/$(request.resource.data.handle.lower())).data.uid == request.auth.uid;
+    }
+
+    // User presence & public profile (handle, displayName = handle)
     match /users/{userId} {
       allow read: if isSignedIn();
-      allow create, update: if isSignedIn() && request.auth.uid == userId;
+      allow create, update: if isSignedIn() && request.auth.uid == userId && ownsHandleIfSet();
       allow delete: if false;
 
-      // Private profile (onboarding progress, settings): only the owner can read or write it.
+      // Private profile (age, gender, show me, onboarding progress, settings): only the owner can read or write it.
+      // Age, when set, must be a whole number of 18 or more.
       match /private/{docId} {
-        allow read, write: if isSignedIn() && request.auth.uid == userId;
+        allow read, delete: if isSignedIn() && request.auth.uid == userId;
+        allow create, update: if isSignedIn() && request.auth.uid == userId
+          && (!('age' in request.resource.data)
+              || (request.resource.data.age is int && request.resource.data.age >= 18));
       }
+    }
+
+    // Public handles (S2), e.g. QuietComet_42, keyed in lowercase so they're unique ignoring case.
+    // Signed-in users can look up one exact handle but not list them. Each is created once by
+    // the account it points to, and only that account can delete it (when changing handle).
+    match /handles/{handle} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isSignedIn()
+        && handle.matches('^[a-z][a-z0-9_]{2,19}$')
+        && request.resource.data.keys().hasOnly(['uid', 'handle', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.handle.lower() == handle;
+      allow update: if false;
+      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Login usernames → account email, so people can sign in with a username.

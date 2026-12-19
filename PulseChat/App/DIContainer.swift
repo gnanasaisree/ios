@@ -2,9 +2,9 @@ import Foundation
 
 /// Switches for features that are still being built.
 struct FeatureFlags {
-    /// Turn on once the onboarding screens (S2 to S3b) exist. While off, the splash sends
-    /// signed-in users without a profile to the old nickname screen, and never reads onboarding progress.
-    var onboardingEnabled: Bool = false
+    /// Onboarding (S2 to S3b). On: signed-in users without a finished profile go to their saved step.
+    /// Off: the splash sends users without a profile to the old nickname screen and never reads onboarding progress.
+    var onboardingEnabled: Bool = true
 }
 
 /// Holds the app's services and builds view models from them.
@@ -14,17 +14,20 @@ final class DIContainer {
     let chatService: ChatServiceProtocol
     let launchService: LaunchServiceProtocol
     let authService: AuthServiceProtocol
+    let profileService: ProfileServiceProtocol
 
     init(
         featureFlags: FeatureFlags,
         chatService: ChatServiceProtocol,
         launchService: LaunchServiceProtocol,
-        authService: AuthServiceProtocol
+        authService: AuthServiceProtocol,
+        profileService: ProfileServiceProtocol
     ) {
         self.featureFlags = featureFlags
         self.chatService = chatService
         self.launchService = launchService
         self.authService = authService
+        self.profileService = profileService
     }
 
     /// The real Firebase-backed services. Call only after `FirebaseApp.configure()`.
@@ -33,15 +36,21 @@ final class DIContainer {
             featureFlags: FeatureFlags(),
             chatService: FirebaseChatService(),
             launchService: FirebaseLaunchService(),
-            authService: FirebaseAuthService()
+            authService: FirebaseAuthService(),
+            profileService: FirebaseProfileService()
         )
     }
 
-    func makeSplashViewModel() -> SplashViewModel {
+    /// `skipOnboarding`: the temporary "Skip to the app for now" on screens not built yet.
+    func makeSplashViewModel(skipOnboarding: Bool = false) -> SplashViewModel {
         SplashViewModel(
             launchService: launchService,
-            onboardingEnabled: featureFlags.onboardingEnabled
+            onboardingEnabled: featureFlags.onboardingEnabled && !skipOnboarding
         )
+    }
+
+    func makeIdentityViewModel() -> IdentityViewModel {
+        IdentityViewModel(profileService: profileService)
     }
 
     func makeSignInViewModel() -> SignInViewModel {

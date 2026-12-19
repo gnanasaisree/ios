@@ -7,6 +7,11 @@ enum OnboardingStep: Int, Codable, CaseIterable {
     case interests = 2
     case location = 3
 
+    /// The step Back goes to, or nil on the first step.
+    var previous: OnboardingStep? {
+        OnboardingStep(rawValue: rawValue - 1)
+    }
+
     var title: String {
         switch self {
         case .identity: return "Your identity"
@@ -37,6 +42,8 @@ enum AppRoute: Equatable {
 /// and any later sign-out goes back to S1.
 final class AppRouter: ObservableObject {
     @Published private(set) var route: AppRoute = .splash
+    /// Set by "Skip to the app for now" on onboarding screens that aren't built yet. Lasts until sign-out.
+    @Published private(set) var isSkippingOnboarding = false
 
     private let session: SessionViewModel
     private let authService: AuthServiceProtocol?
@@ -117,8 +124,28 @@ final class AppRouter: ObservableObject {
         }
     }
 
+    /// S2 saved: on to the next onboarding step.
+    func identitySaved() {
+        if route == .onboarding(.identity) {
+            route = .onboarding(.interests)
+        }
+    }
+
+    /// Back on an onboarding step: the previous step, which opens with what was saved.
+    func onboardingBack() {
+        guard case .onboarding(let step) = route, let previous = step.previous else { return }
+        route = .onboarding(previous)
+    }
+
+    /// Temporary, until S3 and S3b exist: run the launch check again without onboarding, to reach the app.
+    func skipOnboardingForNow() {
+        isSkippingOnboarding = true
+        route = .splash
+    }
+
     /// Signs out from any screen, including ones where the chat session was never connected.
     func signOut() {
+        isSkippingOnboarding = false
         session.signOut()
         authService?.signOut()
         route = .signIn

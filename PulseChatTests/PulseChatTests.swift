@@ -582,6 +582,30 @@ final class PulseChatTests: XCTestCase {
         XCTAssertEqual(router.route, .splash)
     }
 
+    func testRouterMovesFromIdentityToInterestsAndCanSkip() {
+        let auth = AuthServiceStub()
+        auth.userIDSubject.send("uid-new")
+        let session = SessionViewModel(chatService: TestChatServiceStub())
+        let router = AppRouter(session: session, authService: auth)
+
+        router.finishLaunch(.onboarding(.identity))
+        router.identitySaved()
+        XCTAssertEqual(router.route, .onboarding(.interests))
+
+        router.onboardingBack()
+        XCTAssertEqual(router.route, .onboarding(.identity))
+        router.onboardingBack()
+        XCTAssertEqual(router.route, .onboarding(.identity), "Back on the first step stays there")
+
+        router.identitySaved()
+        router.skipOnboardingForNow()
+        XCTAssertEqual(router.route, .splash)
+        XCTAssertTrue(router.isSkippingOnboarding)
+
+        router.signOut()
+        XCTAssertFalse(router.isSkippingOnboarding)
+    }
+
     func testRouterLeavesVerifyEmailOnSignOut() {
         let auth = AuthServiceStub()
         auth.userIDSubject.send("uid-new")
