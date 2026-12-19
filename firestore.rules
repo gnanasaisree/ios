@@ -15,6 +15,45 @@ service cloud.firestore {
       allow read: if isSignedIn();
       allow create, update: if isSignedIn() && request.auth.uid == userId;
       allow delete: if false;
+
+      // Private profile (onboarding progress, settings): only the owner can read or write it.
+      match /private/{docId} {
+        allow read, write: if isSignedIn() && request.auth.uid == userId;
+      }
+    }
+
+    // Login usernames → account email, so people can sign in with a username.
+    // Reading one needs the exact username (`get`); listing them all (`list`) is blocked.
+    // Each name is created once, never changed or deleted, so no one else can ever take it.
+    // It must be claimed together with `accounts/{uid}` (same transaction), which limits each account to one username.
+    match /usernames/{username} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn()
+        && username.matches('^[a-z0-9_.]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && getAfter(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.username == username;
+      allow update, delete: if false;
+    }
+
+    // Each account's username. Only the owner can read it. Created once, pointing at a
+    // `usernames` entry that belongs to the same account, and never changed.
+    match /accounts/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['username', 'createdAt'])
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == userId;
+      allow update, delete: if false;
+    }
+
+    // Supported campuses, keyed by email domain (e.g. "uni.edu").
+    // Readable before sign-in so S1 can check a campus email; edited only in the Firebase console.
+    match /campuses/{domain} {
+      allow read: if true;
+      allow write: if false;
     }
 
     // Conversations, messages & chunked attachments

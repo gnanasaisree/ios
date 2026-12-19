@@ -457,6 +457,138 @@ final class PulseChatTests: XCTestCase {
         session.endActiveCall()
         wait(for: [endedExp], timeout: 1.0)
     }
+
+    // MARK: - App router
+
+    func testRouterRestoresSavedSessionThenReturnsToSignInOnSignOut() {
+        let service = TestChatServiceStub()
+        let session = SessionViewModel(chatService: service)
+        let router = AppRouter(session: session)
+        XCTAssertEqual(router.route, .splash)
+
+        let restored = User(id: "uid-sam", displayName: "Sam")
+        router.finishLaunch(.main(restored))
+        awaitRoute(router, .main)
+        XCTAssertEqual(session.currentUser?.displayName, "Sam")
+
+        session.signOut()
+        awaitRoute(router, .signIn)
+    }
+
+    func testRouterGoesFromSignInToMainWhenUserSignsIn() {
+        let service = TestChatServiceStub()
+        let session = SessionViewModel(chatService: service)
+        let router = AppRouter(session: session)
+
+        router.finishLaunch(.signIn)
+        XCTAssertEqual(router.route, .signIn)
+
+        session.nicknameInput = "Riley"
+        session.signIn()
+        awaitRoute(router, .main)
+    }
+
+    func testRouterSignOutFromOnboardingReturnsToSignIn() {
+        let service = TestChatServiceStub()
+        let session = SessionViewModel(chatService: service)
+        let router = AppRouter(session: session)
+
+        router.finishLaunch(.onboarding(.interests))
+        XCTAssertEqual(router.route, .onboarding(.interests))
+
+        router.signOut()
+        XCTAssertEqual(router.route, .signIn)
+    }
+
+    func testRouterRerunsLaunchCheckAfterSigningInOnS1() {
+        let auth = AuthServiceStub()
+        let session = SessionViewModel(chatService: TestChatServiceStub())
+        let router = AppRouter(session: session, authService: auth)
+
+        router.finishLaunch(.signIn)
+        XCTAssertEqual(router.route, .signIn)
+
+        auth.userIDSubject.send("uid-new")
+        XCTAssertEqual(router.route, .splash)
+    }
+
+    func testRouterSendsProfileSetupToMainOnceNicknameIsChosen() {
+        let auth = AuthServiceStub()
+        auth.userIDSubject.send("uid-new")
+        let session = SessionViewModel(chatService: TestChatServiceStub())
+        let router = AppRouter(session: session, authService: auth)
+
+        router.finishLaunch(.profileSetup)
+        XCTAssertEqual(router.route, .profileSetup)
+
+        session.nicknameInput = "Jordan"
+        session.signIn()
+        awaitRoute(router, .main)
+    }
+
+    func testRouterSignOutAlsoSignsOutOfGoogleAndFirebase() {
+        let auth = AuthServiceStub()
+        auth.userIDSubject.send("uid-new")
+        let session = SessionViewModel(chatService: TestChatServiceStub())
+        let router = AppRouter(session: session, authService: auth)
+        router.finishLaunch(.main(User(id: "uid-new", displayName: "Sam")))
+        awaitRoute(router, .main)
+
+        session.signOut()
+
+        awaitRoute(router, .signIn)
+        XCTAssertGreaterThanOrEqual(auth.signOutCount, 1)
+        XCTAssertNil(auth.userIDSubject.value)
+    }
+
+    func testRouterShowsVerifyEmailThenRerunsLaunchCheckOnceVerified() {
+        let auth = AuthServiceStub()
+        auth.userIDSubject.send("uid-new")
+        let session = SessionViewModel(chatService: TestChatServiceStub())
+        let router = AppRouter(session: session, authService: auth)
+
+        router.finishLaunch(.verifyEmail)
+        XCTAssertEqual(router.route, .verifyEmail)
+
+        router.emailVerified()
+        XCTAssertEqual(router.route, .splash)
+    }
+
+    func testRouterShowsAccountSetupThenRerunsLaunchCheck() {
+        let auth = AuthServiceStub()
+        auth.userIDSubject.send("uid-google")
+        let session = SessionViewModel(chatService: TestChatServiceStub())
+        let router = AppRouter(session: session, authService: auth)
+        let needs = AccountSetupNeeds(needsUsername: true, needsPassword: true)
+
+        router.finishLaunch(.accountSetup(needs))
+        XCTAssertEqual(router.route, .accountSetup(needs))
+
+        router.accountSetupFinished()
+        XCTAssertEqual(router.route, .splash)
+    }
+
+    func testRouterLeavesVerifyEmailOnSignOut() {
+        let auth = AuthServiceStub()
+        auth.userIDSubject.send("uid-new")
+        let session = SessionViewModel(chatService: TestChatServiceStub())
+        let router = AppRouter(session: session, authService: auth)
+        router.finishLaunch(.verifyEmail)
+
+        router.signOut()
+
+        XCTAssertEqual(router.route, .signIn)
+        XCTAssertNil(auth.userIDSubject.value)
+    }
+
+    private func awaitRoute(_ router: AppRouter, _ route: AppRoute) {
+        let exp = expectation(description: "Router shows \(route)")
+        router.$route
+            .first(where: { $0 == route })
+            .sink { _ in exp.fulfill() }
+            .store(in: &cancellables)
+        wait(for: [exp], timeout: 1.0)
+    }
 }
 
 private extension TestChatServiceStub {

@@ -1,13 +1,47 @@
 # Connecting PulseChat to Firebase
 
-PulseChat runs entirely on Firebase's free **Spark ($0/month)** plan using **Firebase Anonymous Authentication** and **Cloud Firestore** (`FirebaseChatService`).
+PulseChat runs on Firebase's free **Spark ($0/month)** plan: Firebase Authentication and Cloud Firestore, with no Cloud Functions.
 
-## 1. Enable Anonymous Auth & Cloud Firestore
-In your Firebase Console for project **`pulse-chat-eb317`**:
-1. Open **Build → Authentication → Sign-in method** and enable **Anonymous**.
-2. Open **Build → Firestore Database** and ensure your database is created.
-3. Open **Firestore → Rules**, paste the rules from `firestore.rules`, and click **Publish**.
+Firebase project: **`pulse-chat-eb317`** · iOS bundle ID: **`com.pulsechat.app`**
 
-## 2. Run the App
-- `PulseChat/Resources/GoogleService-Info.plist` is bundled in the `PulseChat` target (`com.pulsechat.app`).
-- Launch in Xcode (`⌘R`), sign in with a nickname, open a chat room, and tap **`+`** beside the message box to upload files or folders (up to 10 MB, stored as chunked bytes in Cloud Firestore; folders are automatically zipped and previewable with QuickLook).
+## 1. Sign-in providers
+In **Build → Authentication → Sign-in method**, turn on:
+1. **Google** (for "Sign in with Google")
+2. **Email/Password** (for email or username + password, "Create account" and "Forgot password?")
+   - Also turn on **Email link (passwordless sign-in)** if you'll use campus email verification later. The sign-in screen doesn't need it.
+
+**Anonymous** can stay on until old accounts are gone. The app no longer creates new anonymous users.
+
+## 2. Download a new GoogleService-Info.plist
+Turning on Google adds a client ID that the current file doesn't have.
+1. **Project settings → Your apps → iOS app** → download **GoogleService-Info.plist**.
+2. Replace `PulseChat/Resources/GoogleService-Info.plist` with it.
+3. Copy its `REVERSED_CLIENT_ID` value (it starts with `com.googleusercontent.apps.`).
+4. In Xcode, select the **PulseChat** target → **Build Settings** → set **`GOOGLE_REVERSED_CLIENT_ID`** to that value, for both Debug and Release. It currently holds a placeholder.
+
+Until then, tapping **Sign in with Google** shows "Google sign-in isn't set up yet." Email or username sign-in works without this step.
+
+## 3. Campus email links (universal links) — only needed later for campus verification
+Sign-in links open `https://pulse-chat-eb317.firebaseapp.com/...`, and iOS hands them to the app.
+1. **Project settings → Your apps → iOS app**: fill in your Apple **Team ID** (and the App Store ID once you have one). Firebase Hosting then serves the `apple-app-site-association` file for the `firebaseapp.com` domain.
+2. **Authentication → Settings → Authorized domains**: make sure `pulse-chat-eb317.firebaseapp.com` is listed (it is by default).
+3. The app target has an **Associated Domains** entitlement (`applinks:pulse-chat-eb317.firebaseapp.com`, in `PulseChat/PulseChat.entitlements`). It needs a paid Apple Developer team. A free personal team can't sign it, so builds to a device will fail with a personal team.
+
+## 4. Campuses — only needed later for campus verification
+Campus verification only accepts email domains listed in Firestore. In **Firestore → Data**, create a `campuses` collection with one document per college, using the email domain as the document ID:
+
+| Document ID | Fields |
+|---|---|
+| `uni.edu` | `name`: "University Name" (string) |
+
+Subdomains are covered: `cs.uni.edu` matches `uni.edu`.
+
+## 5. Firestore rules
+Open **Firestore → Rules**, paste the rules from `firestore.rules`, and click **Publish**. They add:
+- `usernames/{username}`: lets people sign in with a username. Anyone can look up one exact username, but no one can list them. Each name is claimed once by its own account and can never be changed or taken by anyone else.
+- `accounts/{uid}`: each account's username, readable only by its owner. It's created together with the `usernames` entry, which limits every account to one username.
+- public read access to `campuses`
+- owner-only access to `users/{uid}/private/...`
+
+## 6. Run the app
+Open the project in Xcode. It fetches the new **GoogleSignIn** Swift package the first time. Then run it (`⌘R`).
