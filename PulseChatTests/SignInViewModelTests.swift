@@ -14,6 +14,9 @@ final class AuthServiceStub: AuthServiceProtocol {
     private(set) var claimRequests: [String] = []
     private(set) var availabilityChecks: [String] = []
     private(set) var signOutCount = 0
+    var reauthResult: Result<Void, AuthFlowError> = .success(())
+    var deleteAccountResult: Result<Void, AuthFlowError> = .success(())
+    private(set) var deleteAccountCalls = 0
 
     var userIDPublisher: AnyPublisher<String?, Never> { userIDSubject.eraseToAnyPublisher() }
     var linkSignInErrorPublisher: AnyPublisher<AuthFlowError, Never> { linkErrorSubject.eraseToAnyPublisher() }
@@ -40,6 +43,15 @@ final class AuthServiceStub: AuthServiceProtocol {
     }
 
     func handleOpenURL(_ url: URL) -> Bool { false }
+
+    func reauthenticateWithGoogle() -> AnyPublisher<Void, AuthFlowError> {
+        reauthResult.publisher.eraseToAnyPublisher()
+    }
+
+    func deleteAccount() -> AnyPublisher<Void, AuthFlowError> {
+        deleteAccountCalls += 1
+        return deleteAccountResult.publisher.eraseToAnyPublisher()
+    }
 
     func signOut() {
         signOutCount += 1

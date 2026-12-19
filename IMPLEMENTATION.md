@@ -20,6 +20,7 @@ How we take the current `PulseChat` codebase to the product in [DESCRIPTION.md](
 | # | Decision | Recommendation | Blocks |
 |---|---|---|---|
 | **A** | Firebase plan: Spark (free, no server code) or Blaze (pay-as-you-go, Cloud Functions) | **Blaze + Cloud Functions with a budget alert.** On Spark, matching runs on each phone, so other users' age, gender and preferences would be readable. That breaks the privacy promise. Functions also give reliable account deletion, report review and push notifications. | Phase 2, 4, 5 |
+|  | | **Decided 2026-12-20: Spark for now.** Presence (`presence/{uid}`: a ~5 km cell and a time) is readable by signed-in users so the phone can count. Revisit before matching (S5) stores private preferences. | |
 | **B** | Groups, attachments and calls: remove, or keep as features unlocked after a request is accepted | Remove groups and calls. Remove photo and video sharing to honor "No photos, ever". Possibly keep voice notes after acceptance. | Phase 0 cleanup, Phase 3 |
 | **C** | Third onboarding step | A location permission screen (assumed below) | Phase 1 |
 | **D** | Allowed campus email domains at launch | A list supplied by the product owner, stored in Firestore config | Phase 1 |

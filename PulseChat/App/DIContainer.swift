@@ -16,6 +16,7 @@ final class DIContainer {
     let authService: AuthServiceProtocol
     let profileService: ProfileServiceProtocol
     let locationService: LocationServiceProtocol
+    let presenceService: PresenceServiceProtocol
 
     init(
         featureFlags: FeatureFlags,
@@ -23,7 +24,8 @@ final class DIContainer {
         launchService: LaunchServiceProtocol,
         authService: AuthServiceProtocol,
         profileService: ProfileServiceProtocol,
-        locationService: LocationServiceProtocol
+        locationService: LocationServiceProtocol,
+        presenceService: PresenceServiceProtocol
     ) {
         self.featureFlags = featureFlags
         self.chatService = chatService
@@ -31,6 +33,7 @@ final class DIContainer {
         self.authService = authService
         self.profileService = profileService
         self.locationService = locationService
+        self.presenceService = presenceService
     }
 
     /// The real Firebase-backed services. Call only after `FirebaseApp.configure()`.
@@ -41,7 +44,8 @@ final class DIContainer {
             launchService: FirebaseLaunchService(),
             authService: FirebaseAuthService(),
             profileService: FirebaseProfileService(),
-            locationService: CoreLocationService()
+            locationService: CoreLocationService(),
+            presenceService: FirebasePresenceService()
         )
     }
 
@@ -62,6 +66,26 @@ final class DIContainer {
 
     func makeLocationViewModel() -> LocationViewModel {
         LocationViewModel(profileService: profileService, locationService: locationService)
+    }
+
+    func makeMatchViewModel() -> MatchViewModel {
+        MatchViewModel(
+            profileService: profileService,
+            presenceService: presenceService,
+            locationService: locationService
+        )
+    }
+
+    func makeSettingsViewModel() -> SettingsViewModel {
+        SettingsViewModel(profileService: profileService, authService: authService)
+    }
+
+    func makeMatchPreferencesViewModel() -> MatchPreferencesViewModel {
+        MatchPreferencesViewModel(profileService: profileService)
+    }
+
+    func makeBlockedPeopleViewModel() -> BlockedPeopleViewModel {
+        BlockedPeopleViewModel(profileService: profileService)
     }
 
     func makeSignInViewModel() -> SignInViewModel {

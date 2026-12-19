@@ -584,6 +584,16 @@ final class PulseChatTests: XCTestCase {
         XCTAssertEqual(router.route, .onboarding(.identity), "Back on the first step stays there")
     }
 
+    func testRouterSignOutMarksUserOffline() {
+        let presence = PresenceServiceStub()
+        let session = SessionViewModel(chatService: TestChatServiceStub())
+        let router = AppRouter(session: session, authService: AuthServiceStub(), presenceService: presence)
+
+        router.signOut()
+
+        XCTAssertEqual(presence.offlineCalls, 1)
+    }
+
     func testRouterFinishesOnboardingAfterLocation() {
         let auth = AuthServiceStub()
         auth.userIDSubject.send("uid-new")

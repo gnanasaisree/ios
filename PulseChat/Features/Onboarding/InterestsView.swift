@@ -2,8 +2,10 @@ import SwiftUI
 
 /// S3 "Interests" (onboarding 2 of 3), per DESCRIPTION.md and DESIGN.md §7.2:
 /// interest chips (3 or 4) with a counter, an icebreaker prompt menu and a 100-character answer.
+/// `isEditing`: opened from Settings inside its navigation stack, with Save instead of the step counter.
 struct InterestsView: View {
     @StateObject private var viewModel: InterestsViewModel
+    private let isEditing: Bool
     private let onContinue: () -> Void
     private let onBack: () -> Void
 
@@ -11,16 +13,34 @@ struct InterestsView: View {
 
     init(
         viewModel: @autoclosure @escaping () -> InterestsViewModel,
+        isEditing: Bool = false,
         onContinue: @escaping () -> Void,
-        onBack: @escaping () -> Void
+        onBack: @escaping () -> Void = {}
     ) {
         _viewModel = StateObject(wrappedValue: viewModel())
+        self.isEditing = isEditing
         self.onContinue = onContinue
         self.onBack = onBack
     }
 
     var body: some View {
-        NavigationStack {
+        Group {
+            if isEditing {
+                content
+            } else {
+                NavigationStack { content }
+            }
+        }
+        .tint(.pulsePurple)
+        .sensoryFeedback(.selection, trigger: viewModel.selected)
+        .sensoryFeedback(.warning, trigger: viewModel.limitHitCount)
+        .sensoryFeedback(.selection, trigger: viewModel.promptID)
+        .onChange(of: viewModel.isFinished) { _, finished in
+            if finished { onContinue() }
+        }
+    }
+
+    private var content: some View {
             Form {
                 interestsSection
                 icebreakerSection
@@ -34,35 +54,29 @@ struct InterestsView: View {
                     ProgressView()
                 }
             }
-            .navigationTitle("Interests")
+            .navigationTitle(isEditing ? "Interests and icebreaker" : "Interests")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(action: onBack) {
-                        Label("Back", systemImage: "chevron.left")
-                            .labelStyle(.titleAndIcon)
+                if !isEditing {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button(action: onBack) {
+                            Label("Back", systemImage: "chevron.left")
+                                .labelStyle(.titleAndIcon)
+                        }
                     }
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Text("2 of 3")
-                        .font(.caption)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel("Step 2 of 3")
+                    ToolbarItem(placement: .primaryAction) {
+                        Text("2 of 3")
+                            .font(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel("Step 2 of 3")
+                    }
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") { isAnswerFocused = false }
                 }
             }
-        }
-        .tint(.pulsePurple)
-        .sensoryFeedback(.selection, trigger: viewModel.selected)
-        .sensoryFeedback(.warning, trigger: viewModel.limitHitCount)
-        .sensoryFeedback(.selection, trigger: viewModel.promptID)
-        .onChange(of: viewModel.isFinished) { _, finished in
-            if finished { onContinue() }
-        }
     }
 
     // MARK: - Sections
@@ -135,7 +149,7 @@ struct InterestsView: View {
                     if viewModel.isSaving {
                         ProgressView().tint(.white)
                     } else {
-                        Text("Continue")
+                        Text(isEditing ? "Save" : "Continue")
                     }
                 }
                 .font(.headline)

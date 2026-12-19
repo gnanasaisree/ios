@@ -7,6 +7,84 @@ extension Color {
     static let pulsePurple = Color(hex: "#7C3AED")
     /// Darker brand shade for gradients.
     static let pulsePurpleDeep = Color(hex: "#5B21B6")
+
+    /// DESIGN.md §2 tokens, with the proposed dark-mode values from §2.5.
+    /// Radar pulse rings, orbit dots.
+    static let pulseViolet500 = Color(light: "#8B5CF6", dark: "#A78BFA")
+    /// Avatar background, radar middle disc.
+    static let pulseViolet100 = Color(light: "#EDE9FE", dark: "#2E1D6B")
+    /// Icebreaker and context cards, radar outer disc.
+    static let pulseViolet50 = Color(light: "#F5F3FF", dark: "#1D1246")
+    /// Online dot, "minds online" dot.
+    static let pulseOnline = Color(light: "#10B981", dark: "#34D399")
+    /// "Verified" text.
+    static let pulseSuccessText = Color(light: "#047857", dark: "#6EE7B7")
+
+    /// A color that follows light and dark mode.
+    init(light: String, dark: String) {
+        let lightColor = UIColor(Color(hex: light))
+        let darkColor = UIColor(Color(hex: dark))
+        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? darkColor : lightColor })
+    }
+}
+
+// MARK: - Radar (Match hero)
+
+/// DESIGN.md §7.13: two discs, a round Start button and pulse rings (scale 0.4 → 1.4, fading out,
+/// 2.4 s, three rings 0.8 s apart). With Reduce Motion on, the rings are replaced by one still ring.
+struct RadarView: View {
+    let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            if reduceMotion {
+                Circle()
+                    .strokeBorder(Color.pulseViolet500.opacity(0.4), lineWidth: 2)
+                    .frame(width: 256, height: 256)
+            } else {
+                TimelineView(.animation) { context in
+                    let time = context.date.timeIntervalSinceReferenceDate
+                    ZStack {
+                        ForEach(0..<3, id: \.self) { ring in
+                            let progress = ((time + Double(ring) * 0.8).truncatingRemainder(dividingBy: 2.4)) / 2.4
+                            let eased = 1 - pow(1 - progress, 2)
+                            Circle()
+                                .stroke(Color.pulseViolet500, lineWidth: 2)
+                                .frame(width: 256, height: 256)
+                                .scaleEffect(0.4 + eased)
+                                .opacity(0.9 * (1 - progress))
+                        }
+                    }
+                }
+                .frame(width: 256, height: 256)
+            }
+
+            Circle()
+                .fill(Color.pulseViolet50)
+                .frame(width: 228, height: 228)
+            Circle()
+                .fill(Color.pulseViolet100)
+                .frame(width: 162, height: 162)
+
+            Button(action: action) {
+                VStack(spacing: 4) {
+                    Image(systemName: "waveform.path.ecg")
+                        .font(.system(size: 30, weight: .semibold))
+                    Text("Start")
+                        .font(.subheadline.weight(.medium))
+                }
+                .foregroundStyle(.white)
+                .frame(width: 112, height: 112)
+                .background(Color.pulsePurple, in: Circle())
+                .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Start matching")
+        }
+        .frame(width: 300, height: 300)
+    }
 }
 
 // MARK: - App icon

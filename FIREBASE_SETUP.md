@@ -43,6 +43,17 @@ Open **Firestore → Rules**, paste the rules from `firestore.rules`, and click 
 - `users/{uid}`: the public profile. Once the account has a username, `username` and `displayName` must both equal it, so nobody can show a different name.
 - public read access to `campuses`
 - owner-only access to `users/{uid}/private/...`
+- `users/{uid}/private/profile.settings` (Settings → Privacy): only the four known toggles; "My campus only" needs a verified campus.
+- `users/{uid}/blocks/{blockedUid}`: people this user blocked, visible only to them.
+- Delete account: the owner can delete their `users/{uid}` document. `usernames` and `accounts` are kept, so a deleted user's username is never reused.
+- `presence/{uid}` (Match tab online count): `{geohash, geohash4, lastActive}`. Any signed-in user can read it (Spark plan, counted on the phone); only its owner can write it, with the server time.
+
+### 5b. Indexes for the online count
+The Match tab counts `presence` with an `in` filter on the area cell plus a time filter, which needs two composite indexes. In **Firestore → Indexes → Composite → Create index**, collection `presence`, scope **Collection**:
+1. `geohash` Ascending, `lastActive` Ascending
+2. `geohash4` Ascending, `lastActive` Ascending
+
+They're also in `firestore.indexes.json`. Building takes a few minutes. Until they're ready, the Match tab shows "Couldn't check who's online", and the Xcode console (filter `PresenceService`) shows the error with a link that creates the index.
 
 ## 6. Clear old test data (once)
 Data from earlier builds doesn't fit the new rules. In **Firestore → Data**, delete the `usernames`, `accounts`, `handles` and `users` collections (and `conversations` / `calls` if you want a clean slate). In **Authentication → Users**, delete the old users. Everyone then signs in with Google again and picks a username.

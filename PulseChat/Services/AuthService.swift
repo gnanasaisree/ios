@@ -18,6 +18,8 @@ enum AuthFlowError: Error, Equatable {
     /// This account already chose a username (the associated value) and it can't be changed.
     case alreadyHasUsername(String)
     case tooManyAttempts
+    /// Delete account: the Google account picked to confirm isn't the one signed in.
+    case wrongAccount
     case invalidEmail
     case notCampusEmail
     case linkOpenedOnOtherDevice
@@ -39,6 +41,8 @@ enum AuthFlowError: Error, Equatable {
             return "Your username is already set to \(username). Tap Continue to keep going."
         case .tooManyAttempts:
             return "Too many attempts. Wait a moment and try again."
+        case .wrongAccount:
+            return "That's a different Google account. Choose the one you use with Pulsechat."
         case .invalidEmail:
             return "That doesn't look like an email address."
         case .notCampusEmail:
@@ -93,6 +97,13 @@ protocol AuthServiceProtocol: AnyObject {
     func handleOpenURL(_ url: URL) -> Bool
 
     func signOut()
+
+    /// Delete account, step 1: Firebase only deletes an account after a recent sign-in,
+    /// so the user confirms with the same Google account first.
+    func reauthenticateWithGoogle() -> AnyPublisher<Void, AuthFlowError>
+
+    /// Delete account, last step: removes the Firebase account. Delete its data before this.
+    func deleteAccount() -> AnyPublisher<Void, AuthFlowError>
 }
 
 final class FirebaseAuthService: AuthServiceProtocol {
@@ -154,7 +165,61 @@ final class FirebaseAuthService: AuthServiceProtocol {
     // MARK: - Google
 
     func signInWithGoogle() -> AnyPublisher<Void, AuthFlowError> {
-        Future<Void, AuthFlowError> { promise in
+        googleCredential()
+            .flatMap { credential in
+                Future<Void, AuthFlowError> { promise in
+                    Auth.auth().signIn(with: credential) { result, error in
+                        if let error {
+                            promise(.failure(Self.authError(from: error)))
+                        } else {
+                            authLog.info("Google sign-in complete, uid \(result?.user.uid ?? "nil", privacy: .private)")
+                            promise(.success(()))
+                        }
+                    }
+                }
+            }
+            .eraseToAnyPublisher()
+    }
+
+    func reauthenticateWithGoogle() -> AnyPublisher<Void, AuthFlowError> {
+        guard let user = Auth.auth().currentUser else {
+            return Fail(error: .failed("Not signed in.")).eraseToAnyPublisher()
+        }
+        return googleCredential()
+            .flatMap { credential in
+                Future<Void, AuthFlowError> { promise in
+                    user.reauthenticate(with: credential) { _, error in
+                        if let error {
+                            promise(.failure(Self.authError(from: error)))
+                        } else {
+                            promise(.success(()))
+                        }
+                    }
+                }
+            }
+            .eraseToAnyPublisher()
+    }
+
+    func deleteAccount() -> AnyPublisher<Void, AuthFlowError> {
+        guard let user = Auth.auth().currentUser else {
+            return Fail(error: .failed("Not signed in.")).eraseToAnyPublisher()
+        }
+        return Future<Void, AuthFlowError> { promise in
+            user.delete { error in
+                if let error {
+                    promise(.failure(Self.authError(from: error)))
+                } else {
+                    GIDSignIn.sharedInstance.signOut()
+                    promise(.success(()))
+                }
+            }
+        }
+        .eraseToAnyPublisher()
+    }
+
+    /// Shows Google sign-in and turns its result into a Firebase credential.
+    private func googleCredential() -> AnyPublisher<AuthCredential, AuthFlowError> {
+        Future<AuthCredential, AuthFlowError> { promise in
             DispatchQueue.main.async {
                 guard let clientID = FirebaseApp.app()?.options.clientID else {
                     promise(.failure(.googleNotConfigured))
@@ -175,19 +240,10 @@ final class FirebaseAuthService: AuthServiceProtocol {
                         promise(.failure(.failed("Google didn't return an ID token.")))
                         return
                     }
-
-                    let credential = GoogleAuthProvider.credential(
+                    promise(.success(GoogleAuthProvider.credential(
                         withIDToken: idToken,
                         accessToken: user.accessToken.tokenString
-                    )
-                    Auth.auth().signIn(with: credential) { result, error in
-                        if let error {
-                            promise(.failure(Self.authError(from: error)))
-                        } else {
-                            authLog.info("Google sign-in complete, uid \(result?.user.uid ?? "nil", privacy: .private)")
-                            promise(.success(()))
-                        }
-                    }
+                    )))
                 }
             }
         }
@@ -496,6 +552,8 @@ final class FirebaseAuthService: AuthServiceProtocol {
             return .invalidEmail
         case .tooManyRequests:
             return .tooManyAttempts
+        case .userMismatch:
+            return .wrongAccount
         case .expiredActionCode, .invalidActionCode:
             return .linkExpired
         default:

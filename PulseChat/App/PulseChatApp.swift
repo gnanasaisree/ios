@@ -15,7 +15,11 @@ struct PulseChatApp: App {
         let session = SessionViewModel(chatService: container.chatService)
         self.container = container
         _session = StateObject(wrappedValue: session)
-        _router = StateObject(wrappedValue: AppRouter(session: session, authService: container.authService))
+        _router = StateObject(wrappedValue: AppRouter(
+            session: session,
+            authService: container.authService,
+            presenceService: container.presenceService
+        ))
     }
 
     var body: some Scene {
@@ -76,8 +80,8 @@ struct RootView: View {
                 )
                 .transition(.opacity)
             case .main:
-                ConversationListView(session: session)
-                    .transition(.opacity.combined(with: .move(edge: .trailing)))
+                MainTabView(container: container, session: session, onSignOut: { router.signOut() })
+                    .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.25), value: router.route)

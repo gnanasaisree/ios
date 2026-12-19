@@ -43,11 +43,17 @@ final class AppRouter: ObservableObject {
 
     private let session: SessionViewModel
     private let authService: AuthServiceProtocol?
+    private let presenceService: PresenceServiceProtocol?
     private var cancellables = Set<AnyCancellable>()
 
-    init(session: SessionViewModel, authService: AuthServiceProtocol? = nil) {
+    init(
+        session: SessionViewModel,
+        authService: AuthServiceProtocol? = nil,
+        presenceService: PresenceServiceProtocol? = nil
+    ) {
         self.session = session
         self.authService = authService
+        self.presenceService = presenceService
 
         session.$currentUser
             .map { $0 != nil }
@@ -140,6 +146,8 @@ final class AppRouter: ObservableObject {
 
     /// Signs out from any screen, including ones where the chat session was never connected.
     func signOut() {
+        // While still signed in, so the rules allow removing this user's presence.
+        presenceService?.goOffline()
         session.signOut()
         authService?.signOut()
         route = .signIn

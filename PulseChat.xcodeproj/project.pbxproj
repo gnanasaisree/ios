@@ -7,13 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B1E7A0C1D2E3F4051627380F /* IdentityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273810 /* IdentityView.swift */; };
-		B1E7A0C1D2E3F40516273811 /* IdentityViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273812 /* IdentityViewModel.swift */; };
-		B1E7A0C1D2E3F40516273813 /* IdentityViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273814 /* IdentityViewModelTests.swift */; };
-		B1E7A0C1D2E3F40516273819 /* InterestsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627381A /* InterestsViewModelTests.swift */; };
-		B1E7A0C1D2E3F40516273817 /* InterestsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273818 /* InterestsViewModel.swift */; };
-		B1E7A0C1D2E3F40516273815 /* InterestsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273816 /* InterestsView.swift */; };
-		B1E7A0C1D2E3F4051627380D /* ProfileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627380E /* ProfileService.swift */; };
 		09F4063492F9570B877F0E1D /* AvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 430C52672DB45D0E8962C6DA /* AvatarView.swift */; };
 		17756D40DDDD52C4BFBF921B /* PulseChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AAA0BA297055E819DFDB72F /* PulseChatApp.swift */; };
 		196FAE937DAB432890238606 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1F20C0FF2094E86AB35A3B3 /* SplashView.swift */; };
@@ -48,6 +41,26 @@
 		B1E7A0C1D2E3F40516273805 /* MailApps.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273806 /* MailApps.swift */; };
 		B1E7A0C1D2E3F40516273807 /* AccountSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273808 /* AccountSetupView.swift */; };
 		B1E7A0C1D2E3F40516273809 /* AccountSetupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627380A /* AccountSetupViewModel.swift */; };
+		B1E7A0C1D2E3F4051627380D /* ProfileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627380E /* ProfileService.swift */; };
+		B1E7A0C1D2E3F4051627380F /* IdentityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273810 /* IdentityView.swift */; };
+		B1E7A0C1D2E3F40516273811 /* IdentityViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273812 /* IdentityViewModel.swift */; };
+		B1E7A0C1D2E3F40516273813 /* IdentityViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273814 /* IdentityViewModelTests.swift */; };
+		B1E7A0C1D2E3F40516273815 /* InterestsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273816 /* InterestsView.swift */; };
+		B1E7A0C1D2E3F40516273817 /* InterestsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273818 /* InterestsViewModel.swift */; };
+		B1E7A0C1D2E3F40516273819 /* InterestsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627381A /* InterestsViewModelTests.swift */; };
+		B1E7A0C1D2E3F4051627381B /* LocationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627381C /* LocationView.swift */; };
+		B1E7A0C1D2E3F4051627381D /* LocationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627381E /* LocationViewModel.swift */; };
+		B1E7A0C1D2E3F4051627381F /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273820 /* LocationService.swift */; };
+		B1E7A0C1D2E3F40516273821 /* Geohash.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273822 /* Geohash.swift */; };
+		B1E7A0C1D2E3F40516273823 /* LocationViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273824 /* LocationViewModelTests.swift */; };
+		B1E7A0C1D2E3F40516273825 /* PresenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273826 /* PresenceService.swift */; };
+		B1E7A0C1D2E3F40516273827 /* MatchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273828 /* MatchViewModel.swift */; };
+		B1E7A0C1D2E3F40516273829 /* MatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627382A /* MatchView.swift */; };
+		B1E7A0C1D2E3F4051627382B /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627382C /* MainTabView.swift */; };
+		B1E7A0C1D2E3F4051627382D /* MatchViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627382E /* MatchViewModelTests.swift */; };
+		B1E7A0C1D2E3F40516273832 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273833 /* SettingsViewModel.swift */; };
+		B1E7A0C1D2E3F40516273834 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273835 /* SettingsView.swift */; };
+		B1E7A0C1D2E3F40516273836 /* SettingsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273837 /* SettingsViewModelTests.swift */; };
 		BB71A9C69BD25F60B8B0009B /* VoiceRecorderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE9053BAA4F35CE3ADC7BE0E /* VoiceRecorderManager.swift */; };
 		BBA2EDBC9A535BA0915D2E37 /* ChatRoomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7820E79E49D85EA9B783F057 /* ChatRoomView.swift */; };
 		D7130D5D7CDA49688DD8BDBE /* LaunchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E95990ED08E407C9CF4FDF6 /* LaunchService.swift */; };
@@ -55,11 +68,6 @@
 		E1571464BDEA4D61BECFB7D4 /* SignInViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A922C1B9C9EA425BA64F83C0 /* SignInViewModelTests.swift */; };
 		E5BF9DA3BCEE5601BA86C22A /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 9ABB23A4892C5CDC9B4CF8CC /* FirebaseAuth */; };
 		F442B5585CE6545F8907489C /* ChatModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71F3B1CD851954859DA72490 /* ChatModels.swift */; };
-		B1E7A0C1D2E3F4051627381B /* LocationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627381C /* LocationView.swift */; };
-		B1E7A0C1D2E3F4051627381D /* LocationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F4051627381E /* LocationViewModel.swift */; };
-		B1E7A0C1D2E3F4051627381F /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273820 /* LocationService.swift */; };
-		B1E7A0C1D2E3F40516273821 /* Geohash.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273822 /* Geohash.swift */; };
-		B1E7A0C1D2E3F40516273823 /* LocationViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E7A0C1D2E3F40516273824 /* LocationViewModelTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,13 +81,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		B1E7A0C1D2E3F40516273810 /* IdentityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityView.swift; sourceTree = "<group>"; };
-		B1E7A0C1D2E3F40516273812 /* IdentityViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityViewModel.swift; sourceTree = "<group>"; };
-		B1E7A0C1D2E3F40516273814 /* IdentityViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityViewModelTests.swift; sourceTree = "<group>"; };
-		B1E7A0C1D2E3F4051627381A /* InterestsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterestsViewModelTests.swift; sourceTree = "<group>"; };
-		B1E7A0C1D2E3F40516273818 /* InterestsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterestsViewModel.swift; sourceTree = "<group>"; };
-		B1E7A0C1D2E3F40516273816 /* InterestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterestsView.swift; sourceTree = "<group>"; };
-		B1E7A0C1D2E3F4051627380E /* ProfileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileService.swift; sourceTree = "<group>"; };
 		021796CBF6F849C5AF8B9454 /* SplashViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewModelTests.swift; sourceTree = "<group>"; };
 		07C62AEBFE3E53C7ADFD2682 /* TypingIndicatorBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypingIndicatorBubble.swift; sourceTree = "<group>"; };
 		0835B2E43B2153F091DE2725 /* SessionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionViewModel.swift; sourceTree = "<group>"; };
@@ -113,6 +114,26 @@
 		B1E7A0C1D2E3F40516273806 /* MailApps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailApps.swift; sourceTree = "<group>"; };
 		B1E7A0C1D2E3F40516273808 /* AccountSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSetupView.swift; sourceTree = "<group>"; };
 		B1E7A0C1D2E3F4051627380A /* AccountSetupViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSetupViewModel.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F4051627380E /* ProfileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileService.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273810 /* IdentityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityView.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273812 /* IdentityViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityViewModel.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273814 /* IdentityViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityViewModelTests.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273816 /* InterestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterestsView.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273818 /* InterestsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterestsViewModel.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F4051627381A /* InterestsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterestsViewModelTests.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F4051627381C /* LocationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationView.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F4051627381E /* LocationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationViewModel.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273820 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273822 /* Geohash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Geohash.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273824 /* LocationViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationViewModelTests.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273826 /* PresenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresenceService.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273828 /* MatchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchViewModel.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F4051627382A /* MatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchView.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F4051627382C /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F4051627382E /* MatchViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchViewModelTests.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273833 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273835 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B1E7A0C1D2E3F40516273837 /* SettingsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModelTests.swift; sourceTree = "<group>"; };
 		C1F20C0FF2094E86AB35A3B3 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
 		DC0083454BD654068C66F2DA /* PulseChatTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PulseChatTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DF594462F94954B181B6F1FC /* FirebaseChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseChatService.swift; sourceTree = "<group>"; };
@@ -121,11 +142,6 @@
 		ED9A9CBC6E1D5D78A7584D09 /* ConnectionStatusBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionStatusBar.swift; sourceTree = "<group>"; };
 		F6EA6948820F45FCB93C1D13 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
 		FE9053BAA4F35CE3ADC7BE0E /* VoiceRecorderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceRecorderManager.swift; sourceTree = "<group>"; };
-		B1E7A0C1D2E3F4051627381C /* LocationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationView.swift; sourceTree = "<group>"; };
-		B1E7A0C1D2E3F4051627381E /* LocationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationViewModel.swift; sourceTree = "<group>"; };
-		B1E7A0C1D2E3F40516273820 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
-		B1E7A0C1D2E3F40516273822 /* Geohash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Geohash.swift; sourceTree = "<group>"; };
-		B1E7A0C1D2E3F40516273824 /* LocationViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationViewModelTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -183,6 +199,7 @@
 				F6EA6948820F45FCB93C1D13 /* AuthService.swift */,
 				B1E7A0C1D2E3F4051627380E /* ProfileService.swift */,
 				B1E7A0C1D2E3F40516273820 /* LocationService.swift */,
+				B1E7A0C1D2E3F40516273826 /* PresenceService.swift */,
 				2E95990ED08E407C9CF4FDF6 /* LaunchService.swift */,
 				362BB8F5E55859A28AA1FFD4 /* ChatServiceProtocol.swift */,
 				DF594462F94954B181B6F1FC /* FirebaseChatService.swift */,
@@ -264,6 +281,32 @@
 			path = PulseChat;
 			sourceTree = "<group>";
 		};
+		B1E7A0C1D2E3F4051627382F /* Match */ = {
+			isa = PBXGroup;
+			children = (
+				B1E7A0C1D2E3F4051627382A /* MatchView.swift */,
+				B1E7A0C1D2E3F40516273828 /* MatchViewModel.swift */,
+			);
+			path = Match;
+			sourceTree = "<group>";
+		};
+		B1E7A0C1D2E3F40516273830 /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				B1E7A0C1D2E3F4051627382C /* MainTabView.swift */,
+			);
+			path = Main;
+			sourceTree = "<group>";
+		};
+		B1E7A0C1D2E3F40516273831 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				B1E7A0C1D2E3F40516273835 /* SettingsView.swift */,
+				B1E7A0C1D2E3F40516273833 /* SettingsViewModel.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
 		BC47EBF403115A0394EAD9E7 /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
@@ -291,6 +334,8 @@
 				B1E7A0C1D2E3F40516273814 /* IdentityViewModelTests.swift */,
 				B1E7A0C1D2E3F4051627381A /* InterestsViewModelTests.swift */,
 				B1E7A0C1D2E3F40516273824 /* LocationViewModelTests.swift */,
+				B1E7A0C1D2E3F40516273837 /* SettingsViewModelTests.swift */,
+				B1E7A0C1D2E3F4051627382E /* MatchViewModelTests.swift */,
 				021796CBF6F849C5AF8B9454 /* SplashViewModelTests.swift */,
 				A7F4127EFE26589791C8FDD8 /* PulseChatTests.swift */,
 			);
@@ -311,6 +356,9 @@
 				89C2484C531A43D99FA6B17E /* SignIn */,
 				9BFB8E010ECA430D92F3CEDD /* Splash */,
 				EB489021F42744CB84B6023B /* Onboarding */,
+				B1E7A0C1D2E3F4051627382F /* Match */,
+				B1E7A0C1D2E3F40516273830 /* Main */,
+				B1E7A0C1D2E3F40516273831 /* Settings */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -452,6 +500,12 @@
 				B1E7A0C1D2E3F4051627381B /* LocationView.swift in Sources */,
 				B1E7A0C1D2E3F4051627380D /* ProfileService.swift in Sources */,
 				B1E7A0C1D2E3F4051627381F /* LocationService.swift in Sources */,
+				B1E7A0C1D2E3F40516273834 /* SettingsView.swift in Sources */,
+				B1E7A0C1D2E3F40516273832 /* SettingsViewModel.swift in Sources */,
+				B1E7A0C1D2E3F4051627382B /* MainTabView.swift in Sources */,
+				B1E7A0C1D2E3F40516273829 /* MatchView.swift in Sources */,
+				B1E7A0C1D2E3F40516273827 /* MatchViewModel.swift in Sources */,
+				B1E7A0C1D2E3F40516273825 /* PresenceService.swift in Sources */,
 				3EA2B309F29A4322A4145E52 /* SplashViewModel.swift in Sources */,
 				196FAE937DAB432890238606 /* SplashView.swift in Sources */,
 				B1E7A0C1D2E3F40516273805 /* MailApps.swift in Sources */,
@@ -490,6 +544,8 @@
 				B1E7A0C1D2E3F40516273813 /* IdentityViewModelTests.swift in Sources */,
 				B1E7A0C1D2E3F40516273819 /* InterestsViewModelTests.swift in Sources */,
 				B1E7A0C1D2E3F40516273823 /* LocationViewModelTests.swift in Sources */,
+				B1E7A0C1D2E3F40516273836 /* SettingsViewModelTests.swift in Sources */,
+				B1E7A0C1D2E3F4051627382D /* MatchViewModelTests.swift in Sources */,
 				71DF7F89AE3F497481D40697 /* SplashViewModelTests.swift in Sources */,
 				7ECE5A9ADCFF5A5C98161824 /* PulseChatTests.swift in Sources */,
 			);
@@ -520,8 +576,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				GOOGLE_REVERSED_CLIENT_ID = "com.googleusercontent.apps.1010726073608-gtpekpudgr8r56hhn7h5v2aak3ur6e7q";
 				INFOPLIST_FILE = PulseChat/Resources/Info.plist;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Pulsechat uses your approximate location to match you with people nearby. Others only see a rough distance, never your exact spot.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "PulseChat uses your camera to take photos/videos and make video calls.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Pulsechat uses your approximate location to match you with people nearby. Others only see a rough distance, never your exact spot.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PulseChat uses your microphone to record voice notes and make voice or video calls.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "PulseChat accesses your photo library so you can share photos and videos in chats.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -559,8 +615,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				GOOGLE_REVERSED_CLIENT_ID = "com.googleusercontent.apps.1010726073608-gtpekpudgr8r56hhn7h5v2aak3ur6e7q";
 				INFOPLIST_FILE = PulseChat/Resources/Info.plist;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Pulsechat uses your approximate location to match you with people nearby. Others only see a rough distance, never your exact spot.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "PulseChat uses your camera to take photos/videos and make video calls.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Pulsechat uses your approximate location to match you with people nearby. Others only see a rough distance, never your exact spot.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PulseChat uses your microphone to record voice notes and make voice or video calls.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "PulseChat accesses your photo library so you can share photos and videos in chats.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -629,6 +685,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = 64H45V8N7J;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pulsechat.tests;
@@ -649,6 +706,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = 64H45V8N7J;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pulsechat.tests;

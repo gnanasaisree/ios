@@ -7,9 +7,10 @@ struct ConversationListView: View {
     @State private var navigationPath = NavigationPath()
     @State private var isShowingNewChatSheet = false
 
-    init(session: SessionViewModel) {
+    /// `viewModel`: pass one in to read its unread count from outside (the Chats tab badge).
+    init(session: SessionViewModel, viewModel: ConversationListViewModel? = nil) {
         self.session = session
-        _viewModel = StateObject(wrappedValue: ConversationListViewModel(chatService: session.chatService))
+        _viewModel = StateObject(wrappedValue: viewModel ?? ConversationListViewModel(chatService: session.chatService))
     }
 
     var body: some View {

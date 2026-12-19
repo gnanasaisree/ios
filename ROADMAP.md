@@ -21,7 +21,7 @@ This file has two parts:
 | S2 | Your identity (onboarding 1/3) | 🟡 Built; campus email verification still "Coming soon" |
 | S3 | Interests and icebreaker (onboarding 2/3) | 🟡 Built and unit-tested, needs a manual check in the app |
 | S3b | Location and distance (onboarding 3/3) | 🟡 Built and unit-tested, needs a manual check in the app |
-| S4 | Match tab | ⬜ Not started |
+| S4 | Match tab | 🟡 Built and unit-tested, needs a manual check in the app |
 | S5 | Searching | ⬜ Not started |
 | S6 | Match found (sheet) | ⬜ Not started |
 | S7 | Request sent (waiting) | ⬜ Not started |
@@ -29,7 +29,7 @@ This file has two parts:
 | S9 | Incoming request | ⬜ Not started |
 | S10 | Ongoing chat | 🟡 Partly there (`ChatRoomView` needs the new header and request gating) |
 | S11 | Report and block | ⬜ Not started |
-| S12 | Settings | ⬜ Not started |
+| S12 | Settings | 🟡 Built with unit tests; build and manual check pending |
 
 Key: ⬜ not started · 🟡 in progress or partly there · ✅ done
 
@@ -155,13 +155,17 @@ Without Cloud Functions, each job the server would have done moves into the app,
 - [ ] Publish rules v7 in the Firebase console
 - [ ] Test on a device: allow, deny, Settings round trip, Back to S3
 
-### S4 · Match tab ⬜
+### S4 · Match tab 🟡
 **Sections:** "Match" title · Nearby / My campus segmented control · pulsing **Start** button · "● 1,284 minds online nearby" · "You show up as…" card · tab bar (Match / Chats with badge / Settings)
-- [ ] My campus is disabled until the campus is verified
-- [ ] Presence heartbeat (`lastActive`) and the live online count
-- [ ] `MatchViewModel`: mode, onlineCount, startSearch()
-- [ ] `MainTabView` with an unread badge on Chats
-- [ ] Online count only counts people within the user's `maxDistanceKm` (S3b)
+- [x] My campus is disabled until the campus is verified
+- [x] Presence heartbeat (`presence/{uid}`, every 60 s while the tab is open) and the online count (active in the last 2 min)
+- [x] `MatchViewModel`: mode, online count, "You show up as" card, Start (shows "Matching is coming next" until S5)
+- [x] `MainTabView` with an unread badge on Chats; Settings is a placeholder with Sign out until S12
+- [x] Online count only counts people within the user's `maxDistanceKm` (geohash cells, approximate square)
+- [x] A fresh location fix on opening the tab updates the saved cell if the user moved
+- [x] Rules v8 for `presence`
+- [ ] Publish rules v8 and create the two `presence` indexes (FIREBASE_SETUP.md §5b)
+- [ ] Test on two simulators or devices: each sees the other counted
 
 ### S5 · Searching ⬜
 **Sections:** "Nearby" title · animated radar · "Finding a mind that clicks…" · "Matching on …" · **Cancel**
@@ -207,13 +211,20 @@ Without Cloud Functions, each job the server would have done moves into the app,
 - [ ] Blocking filters the person out of matching, requests and the inbox
 - [ ] Submit is enabled only after a reason is picked
 
-### S12 · Settings ⬜
-**Sections:** **You** (Handle, Interests and icebreaker, Campus, Match preferences) · **Privacy** (Show approximate distance, Typing indicators, Read receipts, Requests from) · **Account** (Blocked people, Delete account)
-- [ ] Settings write to `users/{uid}/private/profile.settings` and are respected by the app and the rules
-- [ ] Match preferences: change the "Show people within" distance (same 5 · 10 · 25 · 50 km steps as S3b)
-- [ ] Blocked people list with unblock
-- [ ] Delete account → confirmation → delete the user's documents, then the Auth account
-- [ ] Sign out
+### S12 · Settings 🟡
+**Sections:** **You** (Username, Interests and icebreaker, Campus, Match preferences) · **Privacy** (Show approximate distance, Typing indicators, Read receipts, Requests from) · **Account** (Blocked people, Sign out, Delete account) · Version
+- [x] Username row (read-only: can't be changed)
+- [x] Interests and icebreaker: the S3 screen in editing mode, with Save
+- [x] Campus row: "Coming soon" until campus verification exists, then ✓ Verified
+- [x] Match preferences: age, I am, Show me, and the "Show people within" distance (5 · 10 · 25 · 50 km)
+- [x] Privacy toggles saved at once to `users/{uid}/private/profile.settings`; "My campus only" needs a verified campus
+- [ ] The app respects the privacy settings: distance on match cards (S6), typing and read receipts (S10), requests (S7, S9)
+- [x] Blocked people list with Unblock (`users/{uid}/blocks`, created by S11)
+- [x] Delete account: confirm → Google re-sign-in → delete blocks, private and public profile, presence → delete the Auth account. The username stays reserved.
+- [ ] Delete account also removes the user's chats and requests (once S7–S10 exist)
+- [x] Sign out (also clears presence)
+- [x] Rules v9: settings checked, blocks owner-only, owner can delete their public profile
+- [ ] Publish rules v9; build and test in the app
 
 ---
 

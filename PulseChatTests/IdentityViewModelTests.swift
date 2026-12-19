@@ -13,6 +13,18 @@ final class ProfileServiceStub: ProfileServiceProtocol {
     var savedLocation = SavedLocation(maxDistanceKm: nil, isCampusVerified: false)
     var saveLocationResult: Result<Void, ProfileError> = .success(())
     private(set) var locationSaveRequests: [LocationChoice] = []
+    var matchProfile = MatchProfile(username: "night.owl", icebreaker: nil, geohash: "tdr1v", maxDistanceKm: 10, isCampusVerified: false)
+    var matchProfileResult: Result<Void, ProfileError> = .success(())
+    private(set) var geohashUpdates: [String] = []
+    private(set) var distanceUpdates: [Int] = []
+    var privacySettings = PrivacySettings()
+    var savePrivacyResult: Result<Void, ProfileError> = .success(())
+    private(set) var privacySaveRequests: [PrivacySettings] = []
+    var blockedPeople: [BlockedPerson] = []
+    var unblockResult: Result<Void, ProfileError> = .success(())
+    private(set) var unblockRequests: [String] = []
+    var deleteResult: Result<Void, ProfileError> = .success(())
+    private(set) var deleteCalls = 0
 
     func loadIdentity() -> AnyPublisher<IdentityDetails?, ProfileError> {
         Just(saved).setFailureType(to: ProfileError.self).eraseToAnyPublisher()
@@ -39,6 +51,43 @@ final class ProfileServiceStub: ProfileServiceProtocol {
     func saveLocation(_ choice: LocationChoice) -> AnyPublisher<Void, ProfileError> {
         locationSaveRequests.append(choice)
         return saveLocationResult.publisher.eraseToAnyPublisher()
+    }
+
+    func loadMatchProfile() -> AnyPublisher<MatchProfile, ProfileError> {
+        matchProfileResult.map { matchProfile }.publisher.eraseToAnyPublisher()
+    }
+
+    func updateGeohash(_ geohash: String) -> AnyPublisher<Void, ProfileError> {
+        geohashUpdates.append(geohash)
+        return Just(()).setFailureType(to: ProfileError.self).eraseToAnyPublisher()
+    }
+
+    func updateMaxDistance(_ km: Int) -> AnyPublisher<Void, ProfileError> {
+        distanceUpdates.append(km)
+        return Just(()).setFailureType(to: ProfileError.self).eraseToAnyPublisher()
+    }
+
+    func loadPrivacySettings() -> AnyPublisher<PrivacySettings, ProfileError> {
+        Just(privacySettings).setFailureType(to: ProfileError.self).eraseToAnyPublisher()
+    }
+
+    func savePrivacySettings(_ settings: PrivacySettings) -> AnyPublisher<Void, ProfileError> {
+        privacySaveRequests.append(settings)
+        return savePrivacyResult.publisher.eraseToAnyPublisher()
+    }
+
+    func loadBlockedPeople() -> AnyPublisher<[BlockedPerson], ProfileError> {
+        Just(blockedPeople).setFailureType(to: ProfileError.self).eraseToAnyPublisher()
+    }
+
+    func unblock(_ userID: String) -> AnyPublisher<Void, ProfileError> {
+        unblockRequests.append(userID)
+        return unblockResult.publisher.eraseToAnyPublisher()
+    }
+
+    func deleteProfileData() -> AnyPublisher<Void, ProfileError> {
+        deleteCalls += 1
+        return deleteResult.publisher.eraseToAnyPublisher()
     }
 }
 

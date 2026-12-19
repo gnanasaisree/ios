@@ -22,7 +22,7 @@
 | BUG-12 | ✅ Decided | User-typed username; the design's `QuietComet_42` is sample data. |
 | BUG-13 | ✅ Gone | No email accounts to collide with. |
 | BUG-15 | ✅ Fixed (`d0adcb1`) | Sign-in calls the router directly. |
-| BUG-08, 14, 16, 17 | Open | Home is still the old chat list (Phase 2). |
+| BUG-08, 14, 16, 17 | Open | Home is now the Match tab (S4), but the Chats tab is still the old chat list until S8. |
 | BUG-18, 19 | Open | Dormant / plan. |
 
 **New since `fb0e00e`:**

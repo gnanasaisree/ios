@@ -2,6 +2,7 @@ import Combine
 import FirebaseAuth
 import FirebaseFirestore
 import Foundation
+import OSLog
 
 /// "I am" on S2. Private: used only for matching, never shown.
 enum Gender: String, CaseIterable, Codable {
@@ -108,6 +109,48 @@ struct SavedLocation: Equatable {
     var isCampusVerified: Bool
 }
 
+/// What the Match tab (S4) shows and matches with.
+struct MatchProfile: Equatable {
+    /// Public: the "You show up as" card.
+    var username: String
+    var icebreaker: InterestsDetails?
+    /// Private: the saved ~5 km cell and "Show people within" from S3b. Nil for campus-only users.
+    var geohash: String?
+    var maxDistanceKm: Int?
+    var isCampusVerified: Bool
+}
+
+/// "Requests from" in Settings: who can send this user a message request.
+enum RequestsFrom: String, CaseIterable, Codable {
+    case everyone
+    case campus
+
+    var title: String {
+        switch self {
+        case .everyone: return "Everyone"
+        case .campus: return "My campus only"
+        }
+    }
+}
+
+/// The Privacy section of Settings (S12). Private, stored in `users/{uid}/private/profile.settings`.
+/// Keep the keys in step with `isValidSettings()` in `firestore.rules`.
+struct PrivacySettings: Equatable {
+    /// Show "~3 km away" to matches. Off hides the distance on your cards.
+    var showDistance = true
+    var typingIndicators = true
+    /// Off by default. When off, you don't see others' read receipts either.
+    var readReceipts = false
+    var requestsFrom: RequestsFrom = .everyone
+}
+
+/// Someone this user blocked: `users/{uid}/blocks/{blockedUid}` = { username, createdAt }.
+/// Created by Report and block (S11); listed and removed in Settings.
+struct BlockedPerson: Identifiable, Equatable {
+    let id: String
+    let username: String
+}
+
 enum ProfileError: Error, Equatable {
     case tooYoung
     case offline
@@ -142,6 +185,27 @@ protocol ProfileServiceProtocol: AnyObject {
 
     /// Saves S3b to the private profile and marks onboarding complete.
     func saveLocation(_ choice: LocationChoice) -> AnyPublisher<Void, ProfileError>
+
+    /// Everything the Match tab needs, from the public and private profiles.
+    func loadMatchProfile() -> AnyPublisher<MatchProfile, ProfileError>
+
+    /// Replaces the saved ~5 km cell after the user has moved. Leaves the distance and progress alone.
+    func updateGeohash(_ geohash: String) -> AnyPublisher<Void, ProfileError>
+
+    /// Settings → Match preferences: a new "Show people within" distance. Only for users with a location.
+    func updateMaxDistance(_ km: Int) -> AnyPublisher<Void, ProfileError>
+
+    /// Settings → Privacy. Defaults when nothing was saved yet.
+    func loadPrivacySettings() -> AnyPublisher<PrivacySettings, ProfileError>
+    func savePrivacySettings(_ settings: PrivacySettings) -> AnyPublisher<Void, ProfileError>
+
+    /// Settings → Blocked people.
+    func loadBlockedPeople() -> AnyPublisher<[BlockedPerson], ProfileError>
+    func unblock(_ userID: String) -> AnyPublisher<Void, ProfileError>
+
+    /// Delete account: removes the public and private profile, blocks and presence.
+    /// The username stays reserved (`usernames`, `accounts`), so no one else can take it.
+    func deleteProfileData() -> AnyPublisher<Void, ProfileError>
 }
 
 /// Firestore layout:
@@ -359,6 +423,209 @@ final class FirebaseProfileService: ProfileServiceProtocol {
         .eraseToAnyPublisher()
     }
 
+    func loadMatchProfile() -> AnyPublisher<MatchProfile, ProfileError> {
+        guard let uid = Auth.auth().currentUser?.uid else {
+            return Fail(error: .failed("Not signed in.")).eraseToAnyPublisher()
+        }
+        let userRef = db.collection("users").document(uid)
+        let privateRef = userRef.collection("private").document("profile")
+
+        return Future<MatchProfile, ProfileError> { promise in
+            userRef.getDocument { userSnapshot, userError in
+                if let userError {
+                    promise(.failure(Self.profileError(from: userError)))
+                    return
+                }
+                privateRef.getDocument { privateSnapshot, privateError in
+                    if let privateError {
+                        promise(.failure(Self.profileError(from: privateError)))
+                        return
+                    }
+                    let user = userSnapshot?.data() ?? [:]
+                    let secret = privateSnapshot?.data() ?? [:]
+
+                    let icebreakerData = user["icebreaker"] as? [String: Any] ?? [:]
+                    var icebreaker: InterestsDetails?
+                    if let promptID = icebreakerData["promptID"] as? String,
+                       let answer = icebreakerData["answer"] as? String {
+                        icebreaker = InterestsDetails(
+                            interests: user["interests"] as? [String] ?? [],
+                            promptID: promptID,
+                            answer: answer
+                        )
+                    }
+                    let geohash = (secret["geohash"] as? String).flatMap { Geohash.isValidStored($0) ? $0 : nil }
+                    let distance = (secret["maxDistanceKm"] as? Int).flatMap { MatchDistance.options.contains($0) ? $0 : nil }
+
+                    promise(.success(MatchProfile(
+                        username: user["username"] as? String ?? "",
+                        icebreaker: icebreaker,
+                        geohash: geohash,
+                        maxDistanceKm: distance,
+                        isCampusVerified: secret["campusVerified"] as? Bool ?? false
+                    )))
+                }
+            }
+        }
+        .eraseToAnyPublisher()
+    }
+
+    func updateGeohash(_ geohash: String) -> AnyPublisher<Void, ProfileError> {
+        guard Geohash.isValidStored(geohash) else {
+            return Fail(error: .failed("Invalid geohash.")).eraseToAnyPublisher()
+        }
+        guard let uid = Auth.auth().currentUser?.uid else {
+            return Fail(error: .failed("Not signed in.")).eraseToAnyPublisher()
+        }
+        let privateRef = db.collection("users").document(uid).collection("private").document("profile")
+
+        return Future<Void, ProfileError> { promise in
+            privateRef.setData([
+                "geohash": geohash,
+                "updatedAt": FieldValue.serverTimestamp()
+            ], merge: true) { error in
+                if let error {
+                    promise(.failure(Self.profileError(from: error)))
+                } else {
+                    promise(.success(()))
+                }
+            }
+        }
+        .eraseToAnyPublisher()
+    }
+
+    func updateMaxDistance(_ km: Int) -> AnyPublisher<Void, ProfileError> {
+        guard MatchDistance.options.contains(km) else {
+            return Fail(error: .failed("Invalid distance.")).eraseToAnyPublisher()
+        }
+        return writePrivate(["maxDistanceKm": km])
+    }
+
+    func loadPrivacySettings() -> AnyPublisher<PrivacySettings, ProfileError> {
+        guard let uid = Auth.auth().currentUser?.uid else {
+            return Fail(error: .failed("Not signed in.")).eraseToAnyPublisher()
+        }
+        let privateRef = db.collection("users").document(uid).collection("private").document("profile")
+
+        return Future<PrivacySettings, ProfileError> { promise in
+            privateRef.getDocument { snapshot, error in
+                if let error {
+                    promise(.failure(Self.profileError(from: error)))
+                    return
+                }
+                let data = snapshot?.data()?["settings"] as? [String: Any] ?? [:]
+                var settings = PrivacySettings()
+                if let value = data["showDistance"] as? Bool { settings.showDistance = value }
+                if let value = data["typingIndicators"] as? Bool { settings.typingIndicators = value }
+                if let value = data["readReceipts"] as? Bool { settings.readReceipts = value }
+                if let value = (data["requestsFrom"] as? String).flatMap(RequestsFrom.init(rawValue:)) {
+                    settings.requestsFrom = value
+                }
+                promise(.success(settings))
+            }
+        }
+        .eraseToAnyPublisher()
+    }
+
+    func savePrivacySettings(_ settings: PrivacySettings) -> AnyPublisher<Void, ProfileError> {
+        writePrivate(["settings": [
+            "showDistance": settings.showDistance,
+            "typingIndicators": settings.typingIndicators,
+            "readReceipts": settings.readReceipts,
+            "requestsFrom": settings.requestsFrom.rawValue
+        ]])
+    }
+
+    func loadBlockedPeople() -> AnyPublisher<[BlockedPerson], ProfileError> {
+        guard let uid = Auth.auth().currentUser?.uid else {
+            return Fail(error: .failed("Not signed in.")).eraseToAnyPublisher()
+        }
+        let blocksRef = db.collection("users").document(uid).collection("blocks")
+
+        return Future<[BlockedPerson], ProfileError> { promise in
+            blocksRef.order(by: "username").getDocuments { snapshot, error in
+                if let error {
+                    promise(.failure(Self.profileError(from: error)))
+                    return
+                }
+                let people = snapshot?.documents.map {
+                    BlockedPerson(id: $0.documentID, username: $0.data()["username"] as? String ?? "Unknown")
+                } ?? []
+                promise(.success(people))
+            }
+        }
+        .eraseToAnyPublisher()
+    }
+
+    func unblock(_ userID: String) -> AnyPublisher<Void, ProfileError> {
+        guard let uid = Auth.auth().currentUser?.uid else {
+            return Fail(error: .failed("Not signed in.")).eraseToAnyPublisher()
+        }
+        let ref = db.collection("users").document(uid).collection("blocks").document(userID)
+
+        return Future<Void, ProfileError> { promise in
+            ref.delete { error in
+                if let error {
+                    promise(.failure(Self.profileError(from: error)))
+                } else {
+                    promise(.success(()))
+                }
+            }
+        }
+        .eraseToAnyPublisher()
+    }
+
+    func deleteProfileData() -> AnyPublisher<Void, ProfileError> {
+        guard let uid = Auth.auth().currentUser?.uid else {
+            return Fail(error: .failed("Not signed in.")).eraseToAnyPublisher()
+        }
+        let db = self.db
+        let userRef = db.collection("users").document(uid)
+
+        return Future<Void, ProfileError> { promise in
+            userRef.collection("blocks").getDocuments { snapshot, error in
+                if let error {
+                    promise(.failure(Self.profileError(from: error)))
+                    return
+                }
+                let batch = db.batch()
+                snapshot?.documents.forEach { batch.deleteDocument($0.reference) }
+                batch.deleteDocument(userRef.collection("private").document("profile"))
+                batch.deleteDocument(db.collection("presence").document(uid))
+                batch.deleteDocument(userRef)
+                batch.commit { error in
+                    if let error {
+                        promise(.failure(Self.profileError(from: error)))
+                    } else {
+                        promise(.success(()))
+                    }
+                }
+            }
+        }
+        .eraseToAnyPublisher()
+    }
+
+    /// Merges `fields` into the private profile.
+    private func writePrivate(_ fields: [String: Any]) -> AnyPublisher<Void, ProfileError> {
+        guard let uid = Auth.auth().currentUser?.uid else {
+            return Fail(error: .failed("Not signed in.")).eraseToAnyPublisher()
+        }
+        let privateRef = db.collection("users").document(uid).collection("private").document("profile")
+        var fields = fields
+        fields["updatedAt"] = FieldValue.serverTimestamp()
+
+        return Future<Void, ProfileError> { promise in
+            privateRef.setData(fields, merge: true) { error in
+                if let error {
+                    promise(.failure(Self.profileError(from: error)))
+                } else {
+                    promise(.success(()))
+                }
+            }
+        }
+        .eraseToAnyPublisher()
+    }
+
     /// During onboarding: move forward to `next`, never back from a later step.
     /// Once onboarding is complete: nothing, so editing later doesn't reset progress.
     private static func progressFields(after snapshot: DocumentSnapshot, next: OnboardingStep) -> [String: Any] {
@@ -371,8 +638,12 @@ final class FirebaseProfileService: ProfileServiceProtocol {
         ]
     }
 
+    private static let log = Logger(subsystem: "com.pulsechat.app", category: "ProfileService")
+
     private static func profileError(from error: Error) -> ProfileError {
         let nsError = error as NSError
+        // The screen shows a generic message; the real reason (e.g. permission denied by the rules) goes here.
+        log.error("Profile save/load failed: \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public) \(nsError.localizedDescription, privacy: .public)")
         if nsError.domain == FirestoreErrorDomain,
            nsError.code == FirestoreErrorCode.Code.unavailable.rawValue {
             return .offline

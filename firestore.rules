@@ -1,9 +1,13 @@
 rules_version = '2';
 
-// PulseChat rules: version 7 (2026-12-19)
+// PulseChat rules: version 9 (2026-12-20)
 // Bump the version and add a line below on every change, and publish this file
 // in the Firebase console (Firestore → Rules) right after, so the live rules match it.
 //
+// 9  2026-12-20  S12 settings: private settings map checked; users/{uid}/blocks (owner only);
+//                the owner can delete their public profile (Delete account). Usernames stay reserved.
+// 8  2026-12-20  S4 presence: presence/{uid} = { geohash, geohash4, lastActive }, readable by signed-in users
+//                for the online count (Spark plan), written only by its owner with the server time.
 // 7  2026-12-19  S3b location: private geohash (5 characters) and maxDistanceKm (5, 10, 25 or 50);
 //                the app can't set campusVerified; onboardingComplete needs age plus a location or a verified campus.
 // 6  2026-12-19  S3 interests: users.interests is 3–4 short strings; users.icebreaker is { promptID, answer }.
@@ -82,6 +86,18 @@ service cloud.firestore {
       return !('maxDistanceKm' in data) || data.maxDistanceKm in [5, 10, 25, 50];
     }
 
+    // S12 Privacy settings. Keep in step with PrivacySettings in the app.
+    function isValidSettings(data) {
+      return !('settings' in data)
+        || (data.settings is map
+            && data.settings.keys().hasOnly(['showDistance', 'typingIndicators', 'readReceipts', 'requestsFrom'])
+            && data.settings.get('showDistance', true) is bool
+            && data.settings.get('typingIndicators', true) is bool
+            && data.settings.get('readReceipts', false) is bool
+            && data.settings.get('requestsFrom', 'everyone') in ['everyone', 'campus']
+            && (data.settings.get('requestsFrom', 'everyone') == 'everyone' || data.get('campusVerified', false) == true));
+    }
+
     // campusVerified is set only by campus verification (not built yet), never by the app itself.
     function keepsCampusVerified() {
       let before = resource == null ? false : resource.data.get('campusVerified', false);
@@ -96,6 +112,21 @@ service cloud.firestore {
             && (('geohash' in data && 'maxDistanceKm' in data) || data.get('campusVerified', false) == true));
     }
 
+    // S4 presence (Spark plan: no Cloud Functions, so each phone counts with a query).
+    // Any signed-in user can read these: they hold only a ~5 km cell and a time, never the username,
+    // age, gender or coordinates. Moving to Blaze would let a Function keep counts and close reads.
+    match /presence/{userId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['geohash', 'geohash4', 'lastActive'])
+        && request.resource.data.geohash4 is string
+        && request.resource.data.geohash4.matches('^[0-9bcdefghjkmnpqrstuvwxyz]{4}$')
+        && request.resource.data.geohash is string
+        && request.resource.data.geohash.matches('^' + request.resource.data.geohash4 + '[0-9bcdefghjkmnpqrstuvwxyz]$')
+        && request.resource.data.lastActive == request.time;
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
     // Public profile: username, displayName (= username), avatar colour, presence, interests, icebreaker.
     match /users/{userId} {
       allow read: if isSignedIn();
@@ -103,7 +134,16 @@ service cloud.firestore {
         && publicNameMatchesUsername(userId)
         && isValidInterests(request.resource.data)
         && isValidIcebreaker(request.resource.data);
-      allow delete: if false;
+      // Delete account (S12). The username in `usernames` and `accounts` stays, so it's never reused.
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+
+      // People this user blocked (S11 creates, S12 lists and unblocks). Only the owner sees them.
+      match /blocks/{blockedId} {
+        allow read, delete: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isSignedIn() && request.auth.uid == userId && blockedId != userId
+          && request.resource.data.keys().hasOnly(['username', 'createdAt'])
+          && request.resource.data.username is string && request.resource.data.username.size() <= 20;
+      }
 
       // Private profile (age, gender, show me, onboarding progress, settings): only the owner can read or write it.
       // Age, when set, must be a whole number of 18 or more.
@@ -115,7 +155,8 @@ service cloud.firestore {
           && isValidGeohash(request.resource.data)
           && isValidDistance(request.resource.data)
           && keepsCampusVerified()
-          && canCompleteOnboarding(request.resource.data);
+          && canCompleteOnboarding(request.resource.data)
+          && isValidSettings(request.resource.data);
       }
     }
 
