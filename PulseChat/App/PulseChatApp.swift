@@ -61,6 +61,13 @@ struct RootView: View {
                     onSignOut: { router.signOut() }
                 )
                 .transition(.opacity)
+            case .onboarding(.interests):
+                InterestsView(
+                    viewModel: container.makeInterestsViewModel(),
+                    onContinue: { router.interestsSaved() },
+                    onBack: { router.onboardingBack() }
+                )
+                .transition(.opacity)
             case .onboarding(let step):
                 OnboardingPlaceholderView(
                     step: step,

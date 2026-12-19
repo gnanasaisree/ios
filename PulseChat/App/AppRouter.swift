@@ -120,13 +120,20 @@ final class AppRouter: ObservableObject {
         }
     }
 
+    /// S3 saved: on to the location step.
+    func interestsSaved() {
+        if route == .onboarding(.interests) {
+            route = .onboarding(.location)
+        }
+    }
+
     /// Back on an onboarding step: the previous step, which opens with what was saved.
     func onboardingBack() {
         guard case .onboarding(let step) = route, let previous = step.previous else { return }
         route = .onboarding(previous)
     }
 
-    /// Temporary, until S3 and S3b exist: run the launch check again without onboarding, to reach the app.
+    /// Temporary, until the location step exists: run the launch check again without onboarding, to reach the app.
     func skipOnboardingForNow() {
         isSkippingOnboarding = true
         route = .splash

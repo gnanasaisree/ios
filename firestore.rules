@@ -1,9 +1,10 @@
 rules_version = '2';
 
-// PulseChat rules: version 5 (2026-12-19)
+// PulseChat rules: version 6 (2026-12-19)
 // Bump the version and add a line below on every change, and publish this file
 // in the Firebase console (Firestore → Rules) right after, so the live rules match it.
 //
+// 6  2026-12-19  S3 interests: users.interests is 3–4 short strings; users.icebreaker is { promptID, answer }.
 // 5  2026-12-19  Google-only sign-in, one unique username: usernames hold no email, need sign-in to read,
 //                reserved names; users.username/displayName must equal the claimed username; handles removed.
 // 4  2026-12-19  S2 identity: handles collection, age 18+ on the private profile.
@@ -45,10 +46,36 @@ service cloud.firestore {
             && data.displayName == data.username);
     }
 
-    // Public profile: username, displayName (= username), avatar colour, presence.
+    // S3: 3 or 4 interests, each a short string. Keep in step with InterestCatalog in the app.
+    function isValidInterests(data) {
+      return !('interests' in data)
+        || (data.interests is list
+            && data.interests.size() >= 3 && data.interests.size() <= 4
+            && data.interests.toSet().size() == data.interests.size()
+            && data.interests[0] is string && data.interests[0].size() <= 30
+            && data.interests[1] is string && data.interests[1].size() <= 30
+            && data.interests[2] is string && data.interests[2].size() <= 30
+            && (data.interests.size() == 3 || (data.interests[3] is string && data.interests[3].size() <= 30)));
+    }
+
+    // S3: one prompt ID and an answer. The app caps it at 100 characters as people see them; the rules
+    // count emoji as several, so they allow up to 200 to never reject what the app accepts.
+    function isValidIcebreaker(data) {
+      return !('icebreaker' in data)
+        || (data.icebreaker is map
+            && data.icebreaker.keys().hasOnly(['promptID', 'answer'])
+            && data.icebreaker.promptID is string && data.icebreaker.promptID.size() <= 40
+            && data.icebreaker.answer is string
+            && data.icebreaker.answer.size() >= 1 && data.icebreaker.answer.size() <= 200);
+    }
+
+    // Public profile: username, displayName (= username), avatar colour, presence, interests, icebreaker.
     match /users/{userId} {
       allow read: if isSignedIn();
-      allow create, update: if isSignedIn() && request.auth.uid == userId && publicNameMatchesUsername(userId);
+      allow create, update: if isSignedIn() && request.auth.uid == userId
+        && publicNameMatchesUsername(userId)
+        && isValidInterests(request.resource.data)
+        && isValidIcebreaker(request.resource.data);
       allow delete: if false;
 
       // Private profile (age, gender, show me, onboarding progress, settings): only the owner can read or write it.

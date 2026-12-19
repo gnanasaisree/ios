@@ -592,6 +592,25 @@ final class PulseChatTests: XCTestCase {
         XCTAssertFalse(router.isSkippingOnboarding)
     }
 
+    func testRouterMovesFromInterestsToLocationAndBackToIdentity() {
+        let auth = AuthServiceStub()
+        auth.userIDSubject.send("uid-new")
+        let session = SessionViewModel(chatService: TestChatServiceStub())
+        let router = AppRouter(session: session, authService: auth)
+
+        router.finishLaunch(.onboarding(.interests))
+        router.interestsSaved()
+        XCTAssertEqual(router.route, .onboarding(.location))
+
+        router.onboardingBack()
+        XCTAssertEqual(router.route, .onboarding(.interests))
+        router.onboardingBack()
+        XCTAssertEqual(router.route, .onboarding(.identity))
+
+        router.interestsSaved()
+        XCTAssertEqual(router.route, .onboarding(.identity), "Only S3 moves on to location")
+    }
+
     func testRouterLeavesChooseUsernameOnSignOut() {
         let auth = AuthServiceStub()
         auth.userIDSubject.send("uid-new")

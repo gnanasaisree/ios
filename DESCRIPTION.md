@@ -77,8 +77,9 @@ Main app: tab bar
 - **Icebreaker:**
   - The user picks a **prompt** from a menu, such as "A perfect Sunday…" or "Best late night food is…".
   - They write a free-text answer of up to **100 characters**, with a live counter.
-- Footer: *"Location is approximate. Others see '~3 km away', never your exact spot."*
-- **Finish setup**.
+- **Continue** (to the location step). The answer is required.
+- Prompts (built into the app for now): A perfect Sunday… · Best late night food is… · My unpopular opinion… · The song I have on repeat… · I could talk for hours about… · A small thing that makes my day… · Next place I want to go… · My comfort show is…
+- The design's footer *"Location is approximate…"* moves to the location step, where it belongs.
 
 > The step counter reads "of 3", but only 2 steps are drawn. The third step is still to be defined. It is likely the location or notification permission.
 

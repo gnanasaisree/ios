@@ -53,6 +53,10 @@ final class DIContainer {
         IdentityViewModel(profileService: profileService)
     }
 
+    func makeInterestsViewModel() -> InterestsViewModel {
+        InterestsViewModel(profileService: profileService)
+    }
+
     func makeSignInViewModel() -> SignInViewModel {
         SignInViewModel(authService: authService)
     }

@@ -7,6 +7,9 @@ final class ProfileServiceStub: ProfileServiceProtocol {
     var saved: IdentityDetails?
     var saveResult: Result<Void, ProfileError> = .success(())
     private(set) var saveRequests: [IdentityDetails] = []
+    var savedInterests: InterestsDetails?
+    var saveInterestsResult: Result<Void, ProfileError> = .success(())
+    private(set) var interestsSaveRequests: [InterestsDetails] = []
 
     func loadIdentity() -> AnyPublisher<IdentityDetails?, ProfileError> {
         Just(saved).setFailureType(to: ProfileError.self).eraseToAnyPublisher()
@@ -15,6 +18,15 @@ final class ProfileServiceStub: ProfileServiceProtocol {
     func saveIdentity(_ identity: IdentityDetails) -> AnyPublisher<Void, ProfileError> {
         saveRequests.append(identity)
         return saveResult.publisher.eraseToAnyPublisher()
+    }
+
+    func loadInterests() -> AnyPublisher<InterestsDetails?, ProfileError> {
+        Just(savedInterests).setFailureType(to: ProfileError.self).eraseToAnyPublisher()
+    }
+
+    func saveInterests(_ details: InterestsDetails) -> AnyPublisher<Void, ProfileError> {
+        interestsSaveRequests.append(details)
+        return saveInterestsResult.publisher.eraseToAnyPublisher()
     }
 }
 
