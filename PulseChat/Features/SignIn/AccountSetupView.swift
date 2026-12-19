@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// "Finish setting up": shown once after signing up with Google.
-/// The user picks a unique username and a password, so they can also sign in with
-/// their username or email. A native grouped form, like Create account (DESIGN.md §7.4).
+/// "Choose a username", shown once right after Google sign-in, before onboarding.
+/// The username is unique and is the user's only, public name.
 struct AccountSetupView: View {
     @StateObject private var viewModel: AccountSetupViewModel
     private let onFinished: () -> Void
     private let onSignOut: () -> Void
+
+    @FocusState private var isFieldFocused: Bool
 
     init(
         viewModel: @autoclosure @escaping () -> AccountSetupViewModel,
@@ -22,52 +23,26 @@ struct AccountSetupView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Pick a username and a password. You can then sign in with Google, or with your username or email and this password.")
+                    Text("Pick a unique username. It's the only name anyone will ever see. Your real name and email stay private.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
                 }
 
-                if viewModel.needs.needsUsername {
-                    Section {
-                        TextField("Username", text: $viewModel.username)
-                            .textContentType(.username)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                    } header: {
-                        Text("Username")
-                    } footer: {
-                        if let hint = viewModel.usernameHint {
-                            Text(hint).foregroundStyle(usernameHintColor)
-                        }
-                    }
-                }
-
-                if viewModel.needs.needsPassword {
-                    Section {
-                        LabeledContent("Email", value: viewModel.email)
-
-                        passwordField("At least \(FirebaseAuthService.minimumPasswordLength) characters", text: $viewModel.password)
-                        passwordField("Confirm password", text: $viewModel.confirmPassword)
-                            .submitLabel(.done)
-                            .onSubmit { viewModel.save() }
-                    } header: {
-                        HStack {
-                            Text("Password")
-                            Spacer()
-                            Button(viewModel.isPasswordVisible ? "Hide" : "Show") {
-                                viewModel.isPasswordVisible.toggle()
-                            }
-                            .font(.footnote)
-                        }
-                    } footer: {
-                        if let hint = viewModel.passwordHint {
-                            Text(hint).foregroundStyle(.red)
-                        } else {
-                            Text("Your email stays private. It's never shown to anyone.")
-                        }
-                    }
+                Section {
+                    TextField("Username", text: $viewModel.username)
+                        .textContentType(.username)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .focused($isFieldFocused)
+                        .submitLabel(.continue)
+                        .onSubmit { viewModel.save() }
+                } header: {
+                    Text("Username")
+                } footer: {
+                    Text(viewModel.usernameHint)
+                        .foregroundStyle(usernameHintColor)
                 }
 
                 Section {
@@ -98,7 +73,7 @@ struct AccountSetupView: View {
                 }
 
                 Section {
-                    Button("Use a different account", action: onSignOut)
+                    Button("Use a different Google account", action: onSignOut)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
@@ -107,8 +82,9 @@ struct AccountSetupView: View {
             }
             .textCase(nil)
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle("Finish setting up")
+            .navigationTitle("Choose a username")
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear { isFieldFocused = true }
         }
         .tint(.pulsePurple)
         .onChange(of: viewModel.isFinished) { _, finished in
@@ -116,23 +92,9 @@ struct AccountSetupView: View {
         }
     }
 
-    @ViewBuilder
-    private func passwordField(_ placeholder: String, text: Binding<String>) -> some View {
-        Group {
-            if viewModel.isPasswordVisible {
-                TextField(placeholder, text: text)
-            } else {
-                SecureField(placeholder, text: text)
-            }
-        }
-        .textContentType(.newPassword)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-    }
-
     private var usernameHintColor: Color {
         switch viewModel.usernameStatus {
-        case .available: return .green
+        case .available: return Color(hex: "#047857")
         case .invalid, .taken: return .red
         case .empty, .checking, .unknown: return .secondary
         }

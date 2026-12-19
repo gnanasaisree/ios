@@ -4,16 +4,14 @@ import Foundation
 /// Where the splash screen sends the user.
 enum SplashDestination: Equatable {
     case signIn
-    /// Signed in with a new email/password account that isn't verified yet.
-    case verifyEmail
-    /// Signed in, but the account has no username or no password yet (a new Google account).
-    case accountSetup(AccountSetupNeeds)
+    /// Signed in with Google, but no username claimed yet.
+    case chooseUsername
     case profileSetup
     case onboarding(OnboardingStep)
     case main(User)
 }
 
-/// Works out where to send the user at launch: auth state → user document → destination.
+/// Works out where to send the user at launch: auth state → username → user document → destination.
 /// Shows the splash for at least `minimumDisplay` seconds and gives up after `timeout` seconds.
 final class SplashViewModel: ObservableObject {
     enum State: Equatable {
@@ -50,16 +48,12 @@ final class SplashViewModel: ObservableObject {
 
         let onboardingEnabled = self.onboardingEnabled
         let resolution: AnyPublisher<SplashDestination, LaunchError>
-        if launchService.signedInUserID != nil, launchService.needsEmailVerification {
-            resolution = Just(.verifyEmail)
-                .setFailureType(to: LaunchError.self)
-                .eraseToAnyPublisher()
-        } else if let uid = launchService.signedInUserID {
+        if let uid = launchService.signedInUserID {
             let launchService = self.launchService
-            resolution = launchService.loadAccountSetupNeeds(uid: uid)
-                .flatMap { needs -> AnyPublisher<SplashDestination, LaunchError> in
-                    guard needs.isComplete else {
-                        return Just(.accountSetup(needs))
+            resolution = launchService.hasUsername(uid: uid)
+                .flatMap { hasUsername -> AnyPublisher<SplashDestination, LaunchError> in
+                    guard hasUsername else {
+                        return Just(.chooseUsername)
                             .setFailureType(to: LaunchError.self)
                             .eraseToAnyPublisher()
                     }

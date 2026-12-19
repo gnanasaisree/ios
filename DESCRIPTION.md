@@ -8,7 +8,7 @@ Source of truth: `pulsechat_ios_native_screens_v2` (HTML + PNG, 12 screens). The
 
 ## 1. What it is
 
-Pulsechat is an anonymous, interest-first chat app for iOS. Users are matched one-to-one with people nearby, or with verified students at the same campus, based on shared interests and a short written icebreaker. There are no photos and no real names. Everyone is known only by a generated handle such as `QuietComet_42`.
+Pulsechat is an anonymous, interest-first chat app for iOS. Users are matched one-to-one with people nearby, or with verified students at the same campus, based on shared interests and a short written icebreaker. There are no photos and no real names. Everyone is known only by a unique username they pick right after signing in, such as `night.owl`.
 
 The first message to a new match goes as a **request**. Ongoing chat opens only after the other person accepts. This keeps the inbox free of unwanted messages and gives the recipient control.
 
@@ -17,7 +17,7 @@ The first message to a new match goes as a **request**. Ongoing chat opens only 
 | Principle | What it means in the product |
 |---|---|
 | **Minds over looks** | No profile photos, ever. Matching uses interests and an icebreaker answer. |
-| **Private by default** | The handle is the only public identifier. Name, email, age, gender and preferences are used only for matching and are never shown. |
+| **Private by default** | The username is the only public identifier. Name, email, age, gender and preferences are used only for matching and are never shown. |
 | **Approximate, never exact** | Location is shown as a distance band such as "~3 km away". Exact location is never shared. |
 | **Consent before conversation** | First contact is a request. The recipient accepts, deletes or blocks, and the sender can't send more until it's accepted. |
 | **Safety is one tap away** | Every chat has report and block. Blocking is silent, and blocked people can't find you again. |
@@ -32,8 +32,9 @@ The first message to a new match goes as a **request**. Ongoing chat opens only 
 
 ```
 Onboarding (first launch)
-├── 1. Sign in          Continue with Google · Use campus email
-├── 2. Your identity    Handle · Age · I am · Show me · Campus email      (1 of 3)
+├── 1. Sign in          Continue with Google
+├── 1b. Choose a username   Unique, permanent, the only public name
+├── 2. Your identity    Age · I am · Show me · Campus email               (1 of 3)
 └── 3. Interests        Pick 3–4 tags · Icebreaker prompt + answer        (2 of 3)
 
 Main app: tab bar
@@ -52,11 +53,16 @@ Main app: tab bar
 
 **1 · Sign in**
 - App mark, the wordmark **Pulsechat** and the tagline.
-- Primary: **Continue with Google**. Secondary: **Use campus email**, a text button in the accent color.
+- **Continue with Google** is the only way to sign in. (Campus email is verified later, on step 2; it isn't a way to sign in.)
 - Footer: *"Your name and emails stay private. No photos, ever."*
 
+**1b · Choose a username** (shown once, right after the first Google sign-in)
+- One text field. 3 to 20 lowercase letters, numbers, dots and underscores, starting and ending with a letter or number. Checked live for availability.
+- Starts empty: never pre-filled from the Google name, which is the user's real name.
+- Unique, permanent, and the only name anyone will ever see. Some names (admin, support, pulsechat…) are reserved.
+- No password: Google is the only sign-in.
+
 **2 · Your identity** (native grouped form, step 1 of 3)
-- **Handle:** auto-generated in the format `AdjectiveNoun_NN`. A shuffle button generates a new one. Footer: *"The only name anyone will ever see."*
 - **Private, used only for matching:**
   - Age: a stepper or picker. Users must be 18 or over.
   - **I am:** segmented control with Man, Woman and Non-binary.
@@ -91,7 +97,7 @@ Main app: tab bar
 
 **6 · Match found** (page sheet with grabber)
 - Skip at the top left and a close ✕ at the top right.
-- The match's initials avatar with an online dot, their handle and an approximate distance.
+- The match's initials avatar with an online dot, their username and an approximate distance.
 - Their icebreaker prompt and answer.
 - **You both like:** the shared interest chips.
 - Composer placeholder: *"Reply to their icebreaker"*.
@@ -104,7 +110,7 @@ Main app: tab bar
 - **Message requests** row with a count badge. It opens the list of incoming requests.
 - Each conversation row shows:
   - An initials avatar, with an online dot when relevant.
-  - The handle, plus a **Campus** pill for verified campus matches.
+  - The username, plus a **Campus** pill for verified campus matches.
   - A last-message preview, prefixed "You:" for your own messages.
   - A relative timestamp: a time, "Yesterday" or a weekday.
   - An unread dot.
@@ -118,7 +124,7 @@ Main app: tab bar
 - The composer is disabled and reads *"You can reply once they accept"*.
 
 **9 · Incoming request**
-- Nav: **‹ Requests**, the handle and an approximate distance.
+- Nav: **‹ Requests**, the username and an approximate distance.
 - A context card shows their icebreaker and *"You both like Music and Late night drives"*.
 - Their message is shown below the card.
 - Privacy note: *"Accept to start chatting. NeonFern_19 won't know you've seen this until you do."*
@@ -127,7 +133,7 @@ Main app: tab bar
 
 **10 · Ongoing chat**
 - The back button shows the unread count, for example "‹ 2".
-- The centered title has a small avatar, the handle and distance. An ⓘ button opens chat info, which includes report and block.
+- The centered title has a small avatar, the username and distance. An ⓘ button opens chat info, which includes report and block.
 - Day separators such as "Yesterday 11:20 PM" and "Today 6:48 PM".
 - Messages are incoming and outgoing bubbles with a typing indicator (•••).
 - The composer has a send button.
@@ -144,7 +150,7 @@ Main app: tab bar
 
 | Section | Rows |
 |---|---|
-| **You** | Handle ›, Interests and icebreaker ›, Campus (✓ Verified), Match preferences (🔒 Private ›) |
+| **You** | Username ›, Interests and icebreaker ›, Campus (✓ Verified), Match preferences (🔒 Private ›) |
 | **Privacy** | Show approximate distance (toggle), Typing indicators (toggle), Read receipts (toggle, off by default), Requests from (Everyone ›) |
 | **Account** | Blocked people (count ›), **Delete account** (destructive) |
 
@@ -152,7 +158,7 @@ Main app: tab bar
 
 | Concept | Rules |
 |---|---|
-| **Handle** | Format `AdjectiveNoun_NN`. Generated by the app, and can be re-rolled during onboarding. It is the only public identity. |
+| **Username** | Picked by the user right after Google sign-in. Unique, can't be changed, and the only public identity. 3–20 lowercase letters, numbers, dots and underscores. |
 | **Interests** | 3 to 4 picked from a fixed list. Shared interests are shown on matches and requests. |
 | **Icebreaker** | One prompt from a fixed list, with an answer of up to 100 characters. It is shown on your match card, the request card and the "You show up as" preview. |
 | **Match modes** | **Nearby**, based on approximate location. **My campus**, made up only of verified college-email users from the same campus. |
@@ -168,7 +174,7 @@ The current `PulseChat` code is a general Firebase chat app. Here is how it comp
 
 | Area | Current code | Spec |
 |---|---|---|
-| Identity | Nickname + avatar color, anonymous Firebase auth | Generated handle, Google or campus email sign-in, private age/gender/preferences |
+| Identity | Nickname + avatar color, anonymous Firebase auth | Google sign-in, unique username, private age/gender/preferences, optional campus email verification |
 | Discovery | Pick from a list of all online users | Matching by interest and location, Nearby or Campus |
 | First contact | Direct DM or group creation | Request → accept flow, Message requests inbox |
 | Groups | Group rooms supported | One-to-one only (no groups in the design) |

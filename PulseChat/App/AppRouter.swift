@@ -24,12 +24,10 @@ enum OnboardingStep: Int, Codable, CaseIterable {
 /// Top-level screens of the app.
 enum AppRoute: Equatable {
     case splash
-    /// S1: Google, or email/username and password.
+    /// S1: Continue with Google.
     case signIn
-    /// After Create account: wait until the email is verified, then onboarding.
-    case verifyEmail
-    /// A new Google account picks a unique username and a password.
-    case accountSetup(AccountSetupNeeds)
+    /// Right after Google sign-in: claim a unique username, the user's only and public name.
+    case chooseUsername
     /// Signed in with Firebase but no profile yet, while onboarding is switched off:
     /// the old nickname screen (`LoginView`) creates the profile for now.
     case profileSetup
@@ -83,10 +81,8 @@ final class AppRouter: ObservableObject {
         switch destination {
         case .signIn:
             route = .signIn
-        case .verifyEmail:
-            route = .verifyEmail
-        case .accountSetup(let needs):
-            route = .accountSetup(needs)
+        case .chooseUsername:
+            route = .chooseUsername
         case .profileSetup:
             // Start from the username (or Google name) the account was created with.
             if session.nicknameInput.isEmpty, let name = authService?.currentUserDisplayName {
@@ -110,16 +106,9 @@ final class AppRouter: ObservableObject {
         }
     }
 
-    /// The email is verified: run the launch check again to continue to onboarding.
-    func emailVerified() {
-        if route == .verifyEmail {
-            route = .splash
-        }
-    }
-
-    /// The username and password are saved: run the launch check again to continue.
-    func accountSetupFinished() {
-        if case .accountSetup = route {
+    /// The username is claimed: run the launch check again to continue to onboarding.
+    func usernameChosen() {
+        if route == .chooseUsername {
             route = .splash
         }
     }
@@ -166,7 +155,7 @@ final class AppRouter: ObservableObject {
 
     private func authUserChanged(userID: String?) {
         if userID != nil {
-            // Just signed in on S1 (Google or email link): run the launch check again to pick the next screen.
+            // Just signed in on S1: run the launch check again to pick the next screen.
             if route == .signIn {
                 route = .splash
             }

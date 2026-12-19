@@ -1,25 +1,14 @@
 import Combine
 import Foundation
 
-/// Drives S2 "Your identity": a public handle (checked live, reserved on Continue),
-/// and private age, "I am" and "Show me" for matching.
+/// Drives S2 "Your identity": private age, "I am" and "Show me" for matching.
+/// The public name is the username chosen right after sign-in, so there's no name field here.
 final class IdentityViewModel: ObservableObject {
-    enum HandleStatus: Equatable {
-        case empty
-        case invalid
-        case checking
-        case available
-        case taken
-        case unknown
-    }
-
     static let ageRange = 18...99
 
-    @Published var handle: String = ""
     @Published var age: Int?
     @Published var gender: Gender?
     @Published var showMe: ShowMe?
-    @Published private(set) var handleStatus: HandleStatus = .empty
     @Published private(set) var canContinue = false
     @Published private(set) var isLoading = true
     @Published private(set) var isSaving = false
@@ -27,52 +16,15 @@ final class IdentityViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     private let profileService: ProfileServiceProtocol
-    private let makeHandle: () -> String
     private var cancellables = Set<AnyCancellable>()
 
-    init(
-        profileService: ProfileServiceProtocol,
-        debounce: DispatchQueue.SchedulerTimeType.Stride = .milliseconds(400),
-        makeHandle: @escaping () -> String = Handle.generate
-    ) {
+    init(profileService: ProfileServiceProtocol) {
         self.profileService = profileService
-        self.makeHandle = makeHandle
 
-        let trimmed = $handle
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .removeDuplicates()
-            .share()
-
-        // Immediate feedback for empty or badly formed handles.
-        trimmed
-            .map { handle -> HandleStatus in
-                if handle.isEmpty { return .empty }
-                return Handle.isValid(handle) ? .checking : .invalid
-            }
-            .assign(to: &$handleStatus)
-
-        // Uniqueness check once typing pauses.
-        trimmed
-            .debounce(for: debounce, scheduler: DispatchQueue.main)
-            .filter(Handle.isValid)
-            .map { [profileService] handle in
-                profileService.isHandleAvailable(handle)
-                    .map { $0 ? HandleStatus.available : .taken }
-                    .replaceError(with: .unknown)
-            }
-            .switchToLatest()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] status in
-                guard let self, self.handleStatus == .checking else { return }
-                self.handleStatus = status
-            }
-            .store(in: &cancellables)
-
-        Publishers.CombineLatest4($handleStatus, $age, $gender, $showMe)
-            .map { status, age, gender, showMe in
-                let handleOK = status == .available || status == .unknown
+        Publishers.CombineLatest3($age, $gender, $showMe)
+            .map { age, gender, showMe in
                 let ageOK = age.map(Self.ageRange.contains) ?? false
-                return handleOK && ageOK && gender != nil && showMe != nil
+                return ageOK && gender != nil && showMe != nil
             }
             .removeDuplicates()
             .assign(to: &$canContinue)
@@ -80,46 +32,22 @@ final class IdentityViewModel: ObservableObject {
         load()
     }
 
-    var handleHint: String {
-        switch handleStatus {
-        case .empty: return "Pick a handle, or tap shuffle."
-        case .invalid: return ProfileError.invalidHandle.userMessage
-        case .checking: return "Checking…"
-        case .available: return "Available. The only name anyone will ever see."
-        case .taken: return "Taken. Tap shuffle for a new one."
-        case .unknown: return "The only name anyone will ever see."
-        }
-    }
-
-    /// Opens the form with what was saved before; a new account starts with a random handle.
+    /// Opens the form with what was saved before, if anything.
     private func load() {
         profileService.loadIdentity()
             .receive(on: DispatchQueue.main)
             .sink(
-                receiveCompletion: { [weak self] completion in
-                    guard let self else { return }
-                    if case .failure = completion, self.handle.isEmpty {
-                        self.handle = self.makeHandle()
-                    }
-                    self.isLoading = false
+                receiveCompletion: { [weak self] _ in
+                    self?.isLoading = false
                 },
                 receiveValue: { [weak self] saved in
-                    guard let self else { return }
-                    if let saved {
-                        self.handle = saved.handle
-                        self.age = saved.age
-                        self.gender = saved.gender
-                        self.showMe = saved.showMe
-                    } else {
-                        self.handle = self.makeHandle()
-                    }
+                    guard let self, let saved else { return }
+                    self.age = saved.age
+                    self.gender = saved.gender
+                    self.showMe = saved.showMe
                 }
             )
             .store(in: &cancellables)
-    }
-
-    func shuffle() {
-        handle = makeHandle()
     }
 
     func save() {
@@ -127,14 +55,7 @@ final class IdentityViewModel: ObservableObject {
         errorMessage = nil
         isSaving = true
 
-        let identity = IdentityDetails(
-            handle: handle.trimmingCharacters(in: .whitespacesAndNewlines),
-            age: age,
-            gender: gender,
-            showMe: showMe
-        )
-
-        profileService.saveIdentity(identity)
+        profileService.saveIdentity(IdentityDetails(age: age, gender: gender, showMe: showMe))
             .receive(on: DispatchQueue.main)
             .sink(
                 receiveCompletion: { [weak self] completion in
@@ -144,7 +65,6 @@ final class IdentityViewModel: ObservableObject {
                     case .finished:
                         self.isFinished = true
                     case .failure(let error):
-                        if error == .handleTaken { self.handleStatus = .taken }
                         self.errorMessage = error.userMessage
                     }
                 },

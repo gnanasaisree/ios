@@ -6,11 +6,11 @@ Firebase project: **`pulse-chat-eb317`** · iOS bundle ID: **`com.pulsechat.app`
 
 ## 1. Sign-in providers
 In **Build → Authentication → Sign-in method**, turn on:
-1. **Google** (for "Sign in with Google")
-2. **Email/Password** (for email or username + password, "Create account" and "Forgot password?")
-   - Also turn on **Email link (passwordless sign-in)** if you'll use campus email verification later. The sign-in screen doesn't need it.
+1. **Google**: the only way to sign in.
+2. **Email/Password**: turn it **off**. The app no longer has email or username + password sign-in.
+   - Keep **Email link (passwordless sign-in)** under it only if you'll build campus email verification later. The sign-in screen doesn't use it.
 
-**Anonymous** can stay on until old accounts are gone. The app no longer creates new anonymous users.
+**Anonymous** can be turned off. The app treats any leftover anonymous session as signed out.
 
 ## 2. Download a new GoogleService-Info.plist
 Turning on Google adds a client ID that the current file doesn't have.
@@ -19,7 +19,7 @@ Turning on Google adds a client ID that the current file doesn't have.
 3. Copy its `REVERSED_CLIENT_ID` value (it starts with `com.googleusercontent.apps.`).
 4. In Xcode, select the **PulseChat** target → **Build Settings** → set **`GOOGLE_REVERSED_CLIENT_ID`** to that value, for both Debug and Release. It currently holds a placeholder.
 
-Until then, tapping **Sign in with Google** shows "Google sign-in isn't set up yet." Email or username sign-in works without this step.
+Until then, tapping **Continue with Google** shows "Google sign-in isn't set up yet." There's no other way in, so this step is required.
 
 ## 3. Campus email links (universal links) — only needed later for campus verification
 Sign-in links open `https://pulse-chat-eb317.firebaseapp.com/...`, and iOS hands them to the app.
@@ -38,10 +38,14 @@ Subdomains are covered: `cs.uni.edu` matches `uni.edu`.
 
 ## 5. Firestore rules
 Open **Firestore → Rules**, paste the rules from `firestore.rules`, and click **Publish**. They add:
-- `usernames/{username}`: lets people sign in with a username. Anyone can look up one exact username, but no one can list them. Each name is claimed once by its own account and can never be changed or taken by anyone else.
+- `usernames/{username}`: keeps usernames unique. Holds only `{uid, createdAt}`, no email. Signed-in users can look up one exact username, but no one can list them. Each name is claimed once by its own account and can never be changed or taken by anyone else. Reserved names (admin, support, pulsechat…) can't be claimed.
 - `accounts/{uid}`: each account's username, readable only by its owner. It's created together with the `usernames` entry, which limits every account to one username.
+- `users/{uid}`: the public profile. Once the account has a username, `username` and `displayName` must both equal it, so nobody can show a different name.
 - public read access to `campuses`
 - owner-only access to `users/{uid}/private/...`
 
-## 6. Run the app
+## 6. Clear old test data (once)
+Data from earlier builds doesn't fit the new rules. In **Firestore → Data**, delete the `usernames`, `accounts`, `handles` and `users` collections (and `conversations` / `calls` if you want a clean slate). In **Authentication → Users**, delete the old users. Everyone then signs in with Google again and picks a username.
+
+## 7. Run the app
 Open the project in Xcode. It fetches the new **GoogleSignIn** Swift package the first time. Then run it (`⌘R`).

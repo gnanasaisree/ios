@@ -10,16 +10,34 @@ service cloud.firestore {
       return convoData != null && request.auth.uid in convoData.participantIDs;
     }
 
-    // A handle on the public profile must be one this account has reserved in `handles`.
-    function ownsHandleIfSet() {
-      return !('handle' in request.resource.data)
-        || getAfter(/databases/$(database)/documents/handles/$(request.resource.data.handle.lower())).data.uid == request.auth.uid;
+    // Usernames: 3 to 20 lowercase letters, numbers, dots and underscores, starting and ending
+    // with a letter or number, no "..". Keep in step with FirebaseAuthService.isValidUsername.
+    function isValidUsername(name) {
+      return name.matches('^[a-z0-9][a-z0-9_.]{1,18}[a-z0-9]$') && !name.matches('.*[.][.].*');
     }
 
-    // User presence & public profile (handle, displayName = handle)
+    // Names nobody can claim. Keep in step with FirebaseAuthService.reservedUsernames.
+    function reservedUsernames() {
+      return ['admin', 'administrator', 'support', 'help', 'moderator', 'mod', 'staff', 'team',
+              'pulsechat', 'pulse', 'official', 'system', 'root', 'null', 'undefined',
+              'me', 'you', 'everyone', 'anonymous', 'deleted', 'unknown', 'test'];
+    }
+
+    // The username is the only public name. Before an account claims one, its public profile
+    // can't carry a username. After, both `username` and `displayName` must be exactly that username.
+    function publicNameMatchesUsername(userId) {
+      let accountPath = /databases/$(database)/documents/accounts/$(userId);
+      let data = request.resource.data;
+      return (!existsAfter(accountPath) && !('username' in data))
+        || (existsAfter(accountPath)
+            && data.username == getAfter(accountPath).data.username
+            && data.displayName == data.username);
+    }
+
+    // Public profile: username, displayName (= username), avatar colour, presence.
     match /users/{userId} {
       allow read: if isSignedIn();
-      allow create, update: if isSignedIn() && request.auth.uid == userId && ownsHandleIfSet();
+      allow create, update: if isSignedIn() && request.auth.uid == userId && publicNameMatchesUsername(userId);
       allow delete: if false;
 
       // Private profile (age, gender, show me, onboarding progress, settings): only the owner can read or write it.
@@ -32,33 +50,18 @@ service cloud.firestore {
       }
     }
 
-    // Public handles (S2), e.g. QuietComet_42, keyed in lowercase so they're unique ignoring case.
-    // Signed-in users can look up one exact handle but not list them. Each is created once by
-    // the account it points to, and only that account can delete it (when changing handle).
-    match /handles/{handle} {
-      allow get: if isSignedIn();
-      allow list: if false;
-      allow create: if isSignedIn()
-        && handle.matches('^[a-z][a-z0-9_]{2,19}$')
-        && request.resource.data.keys().hasOnly(['uid', 'handle', 'createdAt'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.handle.lower() == handle;
-      allow update: if false;
-      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
-    }
-
-    // Login usernames → account email, so people can sign in with a username.
-    // Reading one needs the exact username (`get`); listing them all (`list`) is blocked.
+    // Usernames → account, so each one is unique. Holds no email or other private detail.
+    // Signed-in users can look up one exact username (`get`); listing them all (`list`) is blocked.
     // Each name is created once, never changed or deleted, so no one else can ever take it.
     // It must be claimed together with `accounts/{uid}` (same transaction), which limits each account to one username.
     match /usernames/{username} {
-      allow get: if true;
+      allow get: if isSignedIn();
       allow list: if false;
       allow create: if isSignedIn()
-        && username.matches('^[a-z0-9_.]{3,20}$')
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && isValidUsername(username)
+        && !(username in reservedUsernames())
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.email == request.auth.token.email
         && getAfter(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.username == username;
       allow update, delete: if false;
     }
@@ -75,7 +78,7 @@ service cloud.firestore {
     }
 
     // Supported campuses, keyed by email domain (e.g. "uni.edu").
-    // Readable before sign-in so S1 can check a campus email; edited only in the Firebase console.
+    // Readable by anyone (no private data); edited only in the Firebase console.
     match /campuses/{domain} {
       allow read: if true;
       allow write: if false;

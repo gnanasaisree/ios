@@ -13,7 +13,7 @@ Derived from `pulsechat_ios_native_screens_v2` (HTML + PNG). See [DESCRIPTION.md
 
 1. **Native first.** Use system components such as `List(.insetGrouped)`, `Picker(.segmented)`, `Toggle`, `TabView`, `.sheet` and `.searchable` before building custom ones. Customize only color and content.
 2. **One accent.** Violet is the single brand color. Use it for primary actions, selection, outgoing messages and the active tab. Everything else is neutral.
-3. **Text over imagery.** No photos. Identity is carried by handles, initials avatars and icebreaker quotes, so typography and spacing do most of the work.
+3. **Text over imagery.** No photos. Identity is carried by usernames, initials avatars and icebreaker quotes, so typography and spacing do most of the work.
 4. **Reassure quietly.** Privacy and safety copy goes in small, muted footers under the control it explains, never in alerts.
 5. **Calm, round, soft.** Large corner radii, tinted surfaces rather than shadows, and no hard borders on content.
 
@@ -87,10 +87,10 @@ The system font is **SF Pro**. Always use Dynamic Type text styles and never fix
 |---|---|---|---|---|
 | Large title | 28 / 500, tracking -0.02em | `.largeTitle` | `.bold` (system) | Match, Chats, Settings |
 | Wordmark | 28 / 500 | `.largeTitle` | `.semibold` | "Pulsechat" on Sign in |
-| Sheet title / match handle | 18 / 500 | `.title3` | `.semibold` | NightOwl_17 in the match sheet |
+| Sheet title / match username | 18 / 500 | `.title3` | `.semibold` | NightOwl_17 in the match sheet |
 | Nav title | 14 / 500 | `.headline` | `.semibold` | Your identity, Interests, Report |
 | Body | 13 / 400 | `.body` | regular | Cells, bubbles, icebreaker answer |
-| Row title | 14 / 500 | `.body` | `.medium` | Handle in chat rows |
+| Row title | 14 / 500 | `.body` | `.medium` | Username in chat rows |
 | Row subtitle | 12 / 400 | `.subheadline` | regular | Last message preview |
 | Chip / segment / control | 12 / 500 | `.subheadline` | `.medium` | Interest chips, segmented labels |
 | Section header | 11, muted | `.footnote` | regular | "Privacy", "Pick 3 to 4" (sentence case, not uppercase) |
@@ -155,7 +155,7 @@ The mockups use Tabler Icons. **Ship with SF Symbols** using this mapping:
 | `activity` | `waveform.path.ecg` | Match tab, Start button, logo placeholder |
 | `message-circle` | `bubble.left` / `bubble.left.fill` (selected) | Chats tab |
 | `settings` | `gearshape` / `gearshape.fill` (selected) | Settings tab |
-| `arrows-shuffle` | `shuffle` | Regenerate handle |
+| `arrows-shuffle` | `shuffle` | Not used (usernames are typed, not generated) |
 | `selector` | `chevron.up.chevron.down` | Pop-up menu value (prompt picker, age) |
 | `chevron-left` / `chevron-right` | system back button / `chevron.right` | Navigation, disclosure |
 | `circle-check` | `checkmark.circle.fill` | Verified, Accepted |
@@ -211,7 +211,7 @@ Use the system `Picker(.segmented)` as-is: Nearby / My campus, I am, Show me.
   - `NavigationLink` for disclosure rows.
   - `Toggle` for switches.
   - `Picker(.menu)` for prompt and age.
-  - `TextField` for handle and email.
+  - `TextField` for username and email.
 - A **Verified** value is `Label("Verified", systemImage: "checkmark.circle.fill")` in `successText`.
 
 ### 7.5 Avatar (initials)
@@ -222,7 +222,7 @@ Use the system `Picker(.segmented)` as-is: Nearby / My campus, I am, Show me.
 | M | 44 | Inbox rows |
 | L | 64 | Match-found sheet |
 
-- Circle filled with `violet100`. Text is the first two letters of the handle, uppercase, in accent at `.medium` weight.
+- Circle filled with `violet100`. Text is the first two letters of the username, uppercase, in accent at `.medium` weight.
 - Text sizes by avatar size: S uses `.caption2`, M uses `.subheadline`, L uses `.title3`.
 - **Online dot:** `online` color, about 25% of the avatar's diameter, with a 2 pt background-colored ring, placed bottom-trailing.
 
@@ -241,10 +241,10 @@ Use the system `Picker(.segmented)` as-is: Nearby / My campus, I am, Show me.
 ### 7.7 Inbox row
 
 ```
-[Avatar M + online dot]  Handle  [Campus pill]              6:51 PM
+[Avatar M + online dot]  Username  [Campus pill]              6:51 PM
                          Last message preview…                    •
 ```
-- Handle uses `.body.medium`. The preview uses `.subheadline` in secondary, limited to 1 line. The timestamp uses `.caption` in tertiary.
+- Username uses `.body.medium`. The preview uses `.subheadline` in secondary, limited to 1 line. The timestamp uses `.caption` in tertiary.
 - The preview is prefixed "You: " for your own messages. A pending outgoing request shows `clock` + "Request sent".
 - The unread dot sits trailing. When the row is unread, the timestamp turns accent.
 - **Message requests** row at the top: an accent circle icon, the title, a count badge and a chevron.
@@ -337,7 +337,7 @@ A custom view, the only bespoke illustration in the app.
 - **Tone:** warm, casual, short. Lowercase charm appears in the example messages ("haha fair enough"), but UI copy stays in sentence case.
 - **Privacy copy:** a single sentence, placed directly under the related control. Phrase it reassuringly: "never shown", "stays private", "approximate".
 - **Numbers:** use thousands separators ("1,284"). Distance is always approximate with a tilde ("~3 km away").
-- **Handles:** `AdjectiveNoun_NN` in PascalCase plus 2 digits, for example `QuietComet_42` or `LunarDrift_31`.
+- **Usernames:** typed by the user, 3–20 lowercase letters, numbers, dots and underscores, for example `night.owl` or `sam_99`. The design's `QuietComet_42` style is just sample data.
 - **Timestamps:** in the inbox, show the time for today, then "Yesterday", then the weekday ("Tue") within the last week, then the date. In a thread, separators read "Today 6:48 PM" or "Yesterday 11:20 PM".
 - **Empty states:** use `ContentUnavailableView` with a short, friendly line, for example "No chats yet. Tap Start on Match to meet someone."
 

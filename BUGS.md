@@ -4,6 +4,33 @@
 **Method:** code and security-rules review. Nothing was built or run, so the reproduction steps describe expected behavior from the code and still need confirming on a device.
 **Date:** 2026-12-19
 
+## 0. Status
+
+**Decision:** one unique, user-typed username, chosen right after Google sign-in, is the user's only and public name. Google is the only way to sign in. The generated handle from `fb0e00e` was removed from S2.
+
+| Bug | Status | How |
+|---|---|---|
+| BUG-01 | ✅ Fixed | `usernames/{name}` holds only `{uid, createdAt}`; reading needs sign-in. |
+| BUG-02 | ✅ Fixed | No email/password accounts, so nothing to verify or squat before verification. |
+| BUG-03 | ✅ Fixed | "Choose a username" asks for the username only. No password. |
+| BUG-04, BUG-05 | ✅ Fixed (`fb0e00e`) | Onboarding on; S2 is a real screen. |
+| BUG-06 | ✅ Fixed | Email/username + password, Create account, Verify email and Forgot password removed. |
+| BUG-07 | ✅ Fixed | The username field starts empty. |
+| BUG-09 | ✅ Fixed | Anonymous leftovers count as signed out; any account without a username goes to "Choose a username". |
+| BUG-10 | ✅ Fixed | The username claim creates `users/{uid}`; S2 writes only the private profile. |
+| BUG-11 | ✅ Fixed | A retry that hits an earlier, different name shows that name instead of silently keeping it. |
+| BUG-12 | ✅ Decided | User-typed username; the design's `QuietComet_42` is sample data. |
+| BUG-13 | ✅ Gone | No email accounts to collide with. |
+| BUG-15 | ✅ Fixed (`d0adcb1`) | Sign-in calls the router directly. |
+| BUG-08, 14, 16, 17 | Open | Home is still the old chat list (Phase 2). |
+| BUG-18, 19 | Open | Dormant / plan. |
+
+**New since `fb0e00e`:**
+- 🟡 **Skip to the app for now** (onboarding placeholder) is held only in memory, so relaunching sends the user back to onboarding. Remove it before release.
+- 🟢 The age field is a menu with 82 rows; the design shows a stepper.
+- ✅ Re-saving S2 after onboarding no longer resets the onboarding progress.
+- ✅ The public profile rule now requires `username` and `displayName` to equal the claimed username, so nobody can show a different name.
+
 ---
 
 ## 1. The intended flow vs. what the code does
@@ -471,5 +498,5 @@ Everything in the Firebase project (`pulse-chat-eb317`) is test data from earlie
 
 1. ~~Username format~~ **Resolved:** a unique, user-typed username (see BUG-12).
 2. ~~Existing anonymous accounts~~ **Resolved:** all existing data is test data and will be wiped (see §4a).
-3. Can a username be **changed** later, and is it **released** when an account is deleted?
+3. ~~Can a username be changed?~~ **Decided for now:** no. Still open: is it **released** when an account is deleted? (Currently never.)
 4. Which onboarding questions are final? The design shows identity, interests and icebreaker, and the roadmap adds location.

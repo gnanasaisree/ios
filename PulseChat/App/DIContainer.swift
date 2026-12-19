@@ -57,15 +57,7 @@ final class DIContainer {
         SignInViewModel(authService: authService)
     }
 
-    func makeAccountSetupViewModel(needs: AccountSetupNeeds) -> AccountSetupViewModel {
-        AccountSetupViewModel(authService: authService, needs: needs)
-    }
-
-    func makeVerifyEmailViewModel() -> VerifyEmailViewModel {
-        VerifyEmailViewModel(authService: authService)
-    }
-
-    func makeCreateAccountViewModel() -> CreateAccountViewModel {
-        CreateAccountViewModel(authService: authService)
+    func makeAccountSetupViewModel() -> AccountSetupViewModel {
+        AccountSetupViewModel(authService: authService)
     }
 }

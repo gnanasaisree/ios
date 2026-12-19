@@ -1,15 +1,14 @@
 import SwiftUI
 
 /// S2 "Your identity" (onboarding 1 of 3), per DESCRIPTION.md and DESIGN.md §7.4:
-/// a native grouped form with the public handle, then private age, "I am" and "Show me",
-/// then campus email, then Continue.
+/// a native grouped form with private age, "I am" and "Show me", then campus email, then Continue.
+/// The public name is the username, already chosen right after sign-in.
 struct IdentityView: View {
     @StateObject private var viewModel: IdentityViewModel
     private let onContinue: () -> Void
     private let onSignOut: () -> Void
 
     @State private var isConfirmingSignOut = false
-    @State private var shuffleCount = 0
 
     init(
         viewModel: @autoclosure @escaping () -> IdentityViewModel,
@@ -24,7 +23,6 @@ struct IdentityView: View {
     var body: some View {
         NavigationStack {
             Form {
-                handleSection
                 privateSection
                 campusSection
                 continueSection
@@ -68,7 +66,6 @@ struct IdentityView: View {
             }
         }
         .tint(.pulsePurple)
-        .sensoryFeedback(.selection, trigger: shuffleCount)
         .sensoryFeedback(.selection, trigger: viewModel.gender)
         .sensoryFeedback(.selection, trigger: viewModel.showMe)
         .onChange(of: viewModel.isFinished) { _, finished in
@@ -77,31 +74,6 @@ struct IdentityView: View {
     }
 
     // MARK: - Sections
-
-    private var handleSection: some View {
-        Section {
-            HStack {
-                TextField("Handle", text: $viewModel.handle)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .font(.body.weight(.medium))
-
-                Button {
-                    viewModel.shuffle()
-                    shuffleCount += 1
-                } label: {
-                    Image(systemName: "shuffle")
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel("New random handle")
-            }
-        } header: {
-            Text("Handle")
-        } footer: {
-            Text(viewModel.handleHint)
-                .foregroundStyle(handleHintColor)
-        }
-    }
 
     private var privateSection: some View {
         Section {
@@ -185,14 +157,6 @@ struct IdentityView: View {
                 Label(error, systemImage: "exclamationmark.circle.fill")
                     .foregroundStyle(.red)
             }
-        }
-    }
-
-    private var handleHintColor: Color {
-        switch viewModel.handleStatus {
-        case .available: return Color(hex: "#047857")
-        case .invalid, .taken: return .red
-        case .empty, .checking, .unknown: return .secondary
         }
     }
 }

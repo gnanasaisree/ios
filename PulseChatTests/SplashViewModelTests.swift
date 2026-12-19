@@ -5,17 +5,16 @@ import XCTest
 /// Test-only launch service with a scripted answer.
 private final class LaunchServiceStub: LaunchServiceProtocol {
     var signedInUserID: String?
-    var needsEmailVerification = false
-    var setupNeeds: AccountSetupNeeds = .complete
+    var hasUsername = true
     var result: Result<LaunchProfile?, LaunchError> = .success(nil)
     var neverResponds = false
     private(set) var loadRequests: [(uid: String, includeOnboarding: Bool)] = []
 
-    func loadAccountSetupNeeds(uid: String) -> AnyPublisher<AccountSetupNeeds, LaunchError> {
+    func hasUsername(uid: String) -> AnyPublisher<Bool, LaunchError> {
         if neverResponds {
             return Empty(completeImmediately: false).eraseToAnyPublisher()
         }
-        return Just(setupNeeds).setFailureType(to: LaunchError.self).eraseToAnyPublisher()
+        return Just(hasUsername).setFailureType(to: LaunchError.self).eraseToAnyPublisher()
     }
 
     func loadProfile(uid: String, includeOnboarding: Bool) -> AnyPublisher<LaunchProfile?, LaunchError> {
@@ -75,28 +74,27 @@ final class SplashViewModelTests: XCTestCase {
         XCTAssertTrue(service.loadRequests.isEmpty)
     }
 
-    func testUnverifiedEmailAccountGoesToVerifyEmailWithoutLoadingProfile() {
+    func testAccountWithoutUsernameGoesToChooseUsername() {
         let service = LaunchServiceStub()
-        service.signedInUserID = "uid-new"
-        service.needsEmailVerification = true
+        service.signedInUserID = "uid-google"
+        service.hasUsername = false
         let viewModel = SplashViewModel(launchService: service, onboardingEnabled: true, minimumDisplay: 0)
 
         viewModel.start()
 
-        XCTAssertEqual(awaitDestination(viewModel), .verifyEmail)
+        XCTAssertEqual(awaitDestination(viewModel), .chooseUsername)
         XCTAssertTrue(service.loadRequests.isEmpty)
     }
 
-    func testAccountWithoutUsernameOrPasswordGoesToAccountSetup() {
+    func testAccountWithUsernameGoesToOnboarding() {
         let service = LaunchServiceStub()
         service.signedInUserID = "uid-google"
-        service.setupNeeds = AccountSetupNeeds(needsUsername: true, needsPassword: true)
         let viewModel = SplashViewModel(launchService: service, onboardingEnabled: true, minimumDisplay: 0)
 
         viewModel.start()
 
-        XCTAssertEqual(awaitDestination(viewModel), .accountSetup(service.setupNeeds))
-        XCTAssertTrue(service.loadRequests.isEmpty)
+        XCTAssertEqual(awaitDestination(viewModel), .onboarding(.identity))
+        XCTAssertEqual(service.loadRequests.first?.uid, "uid-google")
     }
 
     func testSignedInUserWithProfileGoesToMain() {

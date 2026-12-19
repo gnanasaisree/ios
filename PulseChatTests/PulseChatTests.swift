@@ -555,30 +555,16 @@ final class PulseChatTests: XCTestCase {
         XCTAssertNil(auth.userIDSubject.value)
     }
 
-    func testRouterShowsVerifyEmailThenRerunsLaunchCheckOnceVerified() {
-        let auth = AuthServiceStub()
-        auth.userIDSubject.send("uid-new")
-        let session = SessionViewModel(chatService: TestChatServiceStub())
-        let router = AppRouter(session: session, authService: auth)
-
-        router.finishLaunch(.verifyEmail)
-        XCTAssertEqual(router.route, .verifyEmail)
-
-        router.emailVerified()
-        XCTAssertEqual(router.route, .splash)
-    }
-
-    func testRouterShowsAccountSetupThenRerunsLaunchCheck() {
+    func testRouterShowsChooseUsernameThenRerunsLaunchCheck() {
         let auth = AuthServiceStub()
         auth.userIDSubject.send("uid-google")
         let session = SessionViewModel(chatService: TestChatServiceStub())
         let router = AppRouter(session: session, authService: auth)
-        let needs = AccountSetupNeeds(needsUsername: true, needsPassword: true)
 
-        router.finishLaunch(.accountSetup(needs))
-        XCTAssertEqual(router.route, .accountSetup(needs))
+        router.finishLaunch(.chooseUsername)
+        XCTAssertEqual(router.route, .chooseUsername)
 
-        router.accountSetupFinished()
+        router.usernameChosen()
         XCTAssertEqual(router.route, .splash)
     }
 
@@ -606,12 +592,12 @@ final class PulseChatTests: XCTestCase {
         XCTAssertFalse(router.isSkippingOnboarding)
     }
 
-    func testRouterLeavesVerifyEmailOnSignOut() {
+    func testRouterLeavesChooseUsernameOnSignOut() {
         let auth = AuthServiceStub()
         auth.userIDSubject.send("uid-new")
         let session = SessionViewModel(chatService: TestChatServiceStub())
         let router = AppRouter(session: session, authService: auth)
-        router.finishLaunch(.verifyEmail)
+        router.finishLaunch(.chooseUsername)
 
         router.signOut()
 

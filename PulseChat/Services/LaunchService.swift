@@ -11,18 +11,6 @@ struct LaunchProfile: Equatable {
     let onboardingComplete: Bool
 }
 
-/// What a signed-in account still lacks before the user can go on.
-/// New Google accounts have neither: they get a unique username and a password on "Finish setting up",
-/// so they can also sign in with their username or email.
-struct AccountSetupNeeds: Equatable {
-    var needsUsername: Bool
-    var needsPassword: Bool
-
-    static let complete = AccountSetupNeeds(needsUsername: false, needsPassword: false)
-
-    var isComplete: Bool { !needsUsername && !needsPassword }
-}
-
 /// Why the launch check failed.
 enum LaunchError: Error, Equatable {
     case offline
@@ -44,13 +32,11 @@ enum LaunchError: Error, Equatable {
 /// Answers the splash screen's questions: is someone signed in, and how far did they get?
 protocol LaunchServiceProtocol: AnyObject {
     /// The Firebase Auth user ID, or nil when signed out.
+    /// Anonymous sessions left over from old builds count as signed out.
     var signedInUserID: String? { get }
 
-    /// True when the signed-in account was made with Create account and its email isn't verified yet.
-    var needsEmailVerification: Bool { get }
-
-    /// Checks whether the account has a username (`accounts/{uid}`) and a password sign-in method.
-    func loadAccountSetupNeeds(uid: String) -> AnyPublisher<AccountSetupNeeds, LaunchError>
+    /// Whether the account has claimed its username (`accounts/{uid}` exists).
+    func hasUsername(uid: String) -> AnyPublisher<Bool, LaunchError>
 
     /// Loads the user's profile. Emits nil when the user document doesn't exist.
     /// Reads onboarding progress only when `includeOnboarding` is true.
@@ -66,26 +52,20 @@ final class FirebaseLaunchService: LaunchServiceProtocol {
     }
 
     var signedInUserID: String? {
-        Auth.auth().currentUser?.uid
+        guard let user = Auth.auth().currentUser, !user.isAnonymous else { return nil }
+        return user.uid
     }
 
-    var needsEmailVerification: Bool {
-        FirebaseAuthService.needsEmailVerification(Auth.auth().currentUser)
-    }
-
-    func loadAccountSetupNeeds(uid: String) -> AnyPublisher<AccountSetupNeeds, LaunchError> {
-        let hasPassword = Auth.auth().currentUser?.providerData
-            .contains { $0.providerID == EmailAuthProviderID } ?? false
+    func hasUsername(uid: String) -> AnyPublisher<Bool, LaunchError> {
         let accountRef = db.collection("accounts").document(uid)
 
-        return Future<AccountSetupNeeds, LaunchError> { promise in
+        return Future<Bool, LaunchError> { promise in
             accountRef.getDocument { snapshot, error in
                 if let error {
                     promise(.failure(Self.launchError(from: error)))
                     return
                 }
-                let hasUsername = snapshot?.exists == true
-                promise(.success(AccountSetupNeeds(needsUsername: !hasUsername, needsPassword: !hasPassword)))
+                promise(.success(snapshot?.exists == true))
             }
         }
         .eraseToAnyPublisher()

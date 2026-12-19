@@ -41,21 +41,13 @@ struct RootView: View {
             case .signIn:
                 SignInView(
                     viewModel: container.makeSignInViewModel(),
-                    makeCreateAccountViewModel: container.makeCreateAccountViewModel,
                     onSignedIn: { router.signInSucceeded() }
                 )
                     .transition(.opacity)
-            case .verifyEmail:
-                VerifyEmailView(
-                    viewModel: container.makeVerifyEmailViewModel(),
-                    onVerified: { router.emailVerified() },
-                    onSignOut: { router.signOut() }
-                )
-                .transition(.opacity)
-            case .accountSetup(let needs):
+            case .chooseUsername:
                 AccountSetupView(
-                    viewModel: container.makeAccountSetupViewModel(needs: needs),
-                    onFinished: { router.accountSetupFinished() },
+                    viewModel: container.makeAccountSetupViewModel(),
+                    onFinished: { router.usernameChosen() },
                     onSignOut: { router.signOut() }
                 )
                 .transition(.opacity)

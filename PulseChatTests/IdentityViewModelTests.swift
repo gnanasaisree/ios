@@ -4,18 +4,9 @@ import XCTest
 
 /// Test-only profile service with scripted answers.
 final class ProfileServiceStub: ProfileServiceProtocol {
-    var takenHandles: Set<String> = []
     var saved: IdentityDetails?
     var saveResult: Result<Void, ProfileError> = .success(())
     private(set) var saveRequests: [IdentityDetails] = []
-    private(set) var availabilityChecks: [String] = []
-
-    func isHandleAvailable(_ handle: String) -> AnyPublisher<Bool, ProfileError> {
-        availabilityChecks.append(handle)
-        return Just(!takenHandles.contains(Handle.key(for: handle)))
-            .setFailureType(to: ProfileError.self)
-            .eraseToAnyPublisher()
-    }
 
     func loadIdentity() -> AnyPublisher<IdentityDetails?, ProfileError> {
         Just(saved).setFailureType(to: ProfileError.self).eraseToAnyPublisher()
@@ -40,68 +31,30 @@ final class IdentityViewModelTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: - Handle
+    func testNewAccountStartsEmpty() {
+        let viewModel = IdentityViewModel(profileService: ProfileServiceStub())
 
-    func testGeneratedHandlesFollowAdjectiveNounNumber() {
-        for _ in 0..<200 {
-            let handle = Handle.generate()
-            XCTAssertNotNil(handle.range(of: "^[A-Z][a-z]+[A-Z][a-z]+_[1-9][0-9]$", options: .regularExpression), handle)
-            XCTAssertTrue(Handle.isValid(handle), handle)
-        }
-    }
-
-    func testHandleRulesAndCaseInsensitiveKey() {
-        XCTAssertTrue(Handle.isValid("QuietComet_42"))
-        XCTAssertTrue(Handle.isValid("abc"))
-        XCTAssertFalse(Handle.isValid("ab"))
-        XCTAssertFalse(Handle.isValid("4Comet"))
-        XCTAssertFalse(Handle.isValid("Quiet Comet"))
-        XCTAssertFalse(Handle.isValid("Quiet.Comet"))
-        XCTAssertFalse(Handle.isValid(String(repeating: "a", count: 21)))
-        XCTAssertEqual(Handle.key(for: " QuietComet_42 "), "quietcomet_42")
-    }
-
-    // MARK: - Form
-
-    func testNewAccountStartsWithGeneratedHandleAndShuffleChangesIt() {
-        var handles = ["QuietComet_42", "LunarDrift_31"]
-        let viewModel = IdentityViewModel(profileService: ProfileServiceStub(), makeHandle: { handles.removeFirst() })
-
-        XCTAssertEqual(viewModel.handle, "QuietComet_42")
         XCTAssertFalse(viewModel.isLoading)
-
-        viewModel.shuffle()
-        XCTAssertEqual(viewModel.handle, "LunarDrift_31")
+        XCTAssertNil(viewModel.age)
+        XCTAssertNil(viewModel.gender)
+        XCTAssertNil(viewModel.showMe)
+        XCTAssertFalse(viewModel.canContinue)
     }
 
     func testSavedIdentityFillsTheForm() {
         let service = ProfileServiceStub()
-        service.saved = IdentityDetails(handle: "NightOwl_17", age: 21, gender: .woman, showMe: .everyone)
+        service.saved = IdentityDetails(age: 21, gender: .woman, showMe: .everyone)
 
-        let viewModel = IdentityViewModel(profileService: service, makeHandle: { "Unused_10" })
+        let viewModel = IdentityViewModel(profileService: service)
 
-        XCTAssertEqual(viewModel.handle, "NightOwl_17")
         XCTAssertEqual(viewModel.age, 21)
         XCTAssertEqual(viewModel.gender, .woman)
         XCTAssertEqual(viewModel.showMe, .everyone)
-    }
-
-    func testTakenHandleBlocksContinue() {
-        let service = ProfileServiceStub()
-        service.takenHandles = ["quietcomet_42"]
-        let viewModel = IdentityViewModel(profileService: service, debounce: .milliseconds(10), makeHandle: { "QuietComet_42" })
-        viewModel.age = 20
-        viewModel.gender = .man
-        viewModel.showMe = .women
-
-        awaitValue(viewModel.$handleStatus, equals: .taken)
-        XCTAssertFalse(viewModel.canContinue)
+        awaitValue(viewModel.$canContinue, equals: true)
     }
 
     func testContinueNeedsEveryField() {
-        let viewModel = IdentityViewModel(profileService: ProfileServiceStub(), debounce: .milliseconds(10), makeHandle: { "QuietComet_42" })
-        awaitValue(viewModel.$handleStatus, equals: .available)
-        XCTAssertFalse(viewModel.canContinue)
+        let viewModel = IdentityViewModel(profileService: ProfileServiceStub())
 
         viewModel.age = 19
         viewModel.gender = .nonBinary
@@ -109,11 +62,14 @@ final class IdentityViewModelTests: XCTestCase {
 
         viewModel.showMe = .everyone
         awaitValue(viewModel.$canContinue, equals: true)
+
+        viewModel.age = 17
+        awaitValue(viewModel.$canContinue, equals: false)
     }
 
     func testSaveSendsDetailsAndFinishes() {
         let service = ProfileServiceStub()
-        let viewModel = IdentityViewModel(profileService: service, debounce: .milliseconds(10), makeHandle: { "QuietComet_42" })
+        let viewModel = IdentityViewModel(profileService: service)
         viewModel.age = 23
         viewModel.gender = .woman
         viewModel.showMe = .men
@@ -122,13 +78,13 @@ final class IdentityViewModelTests: XCTestCase {
         viewModel.save()
 
         awaitValue(viewModel.$isFinished, equals: true)
-        XCTAssertEqual(service.saveRequests.first, IdentityDetails(handle: "QuietComet_42", age: 23, gender: .woman, showMe: .men))
+        XCTAssertEqual(service.saveRequests.first, IdentityDetails(age: 23, gender: .woman, showMe: .men))
     }
 
-    func testHandleTakenWhileSavingShowsMessage() {
+    func testFailedSaveShowsMessage() {
         let service = ProfileServiceStub()
-        service.saveResult = .failure(.handleTaken)
-        let viewModel = IdentityViewModel(profileService: service, debounce: .milliseconds(10), makeHandle: { "QuietComet_42" })
+        service.saveResult = .failure(.offline)
+        let viewModel = IdentityViewModel(profileService: service)
         viewModel.age = 23
         viewModel.gender = .woman
         viewModel.showMe = .men
@@ -136,8 +92,7 @@ final class IdentityViewModelTests: XCTestCase {
 
         viewModel.save()
 
-        awaitValue(viewModel.$errorMessage, equals: ProfileError.handleTaken.userMessage)
-        XCTAssertEqual(viewModel.handleStatus, .taken)
+        awaitValue(viewModel.$errorMessage, equals: ProfileError.offline.userMessage)
         XCTAssertFalse(viewModel.isFinished)
     }
 

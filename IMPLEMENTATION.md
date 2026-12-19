@@ -40,7 +40,7 @@ PulseChat/
 ├── Models/             Profile, Interest, Icebreaker, Match, Conversation, Message, Report
 ├── Services/
 │   ├── AuthService             Apple / Google / campus email link
-│   ├── ProfileService          public + private profile, handle reservation
+│   ├── ProfileService          public + private profile (the username is claimed by AuthService)
 │   ├── LocationService         coarse geohash only (fills the empty LocationShareManager)
 │   ├── MatchService            queue, online counts, match events
 │   ├── ChatService             conversations, requests, messages, typing, receipts
@@ -59,8 +59,9 @@ Each service sits behind a protocol, as `ChatServiceProtocol` does today, so vie
 ### 3.2 Firestore data model
 
 ```
-handles/{handle}                    { uid }                                    // uniqueness reservation
-users/{uid}                         PUBLIC: handle, interests[], icebreaker{promptID, answer},
+usernames/{username}                { uid, createdAt }                         // uniqueness; no email
+accounts/{uid}                      { username, createdAt }                    // owner-only, one per account
+users/{uid}                         PUBLIC: username, displayName (= username), interests[], icebreaker{promptID, answer},
                                     geohash5, campusID?, isOnline, lastSeenAt,
                                     settings{showDistance, typingIndicators, readReceipts, requestsFrom}
 users/{uid}/private/profile         PRIVATE (owner only): age, gender, showMe, email, campusEmail,
@@ -82,7 +83,7 @@ config/app                          interests[], prompts[], campusDomains{domain
 ### 3.3 Security rule invariants
 
 - No client can read another user's `private/*`, `blocks/*` or `matchQueue/*` documents, or any `reports` document.
-- `users/{uid}` can be written only by its owner. `handle` can't change after onboarding, except through a handle transaction.
+- `users/{uid}` can be written only by its owner. `username` and `displayName` must equal the username in `accounts/{uid}`, which can never change.
 - **Pending conversation:** the `requesterID` user can create exactly one message, and only the other participant can set `state` to `active` or `declined`.
 - **Active conversation:** both participants can create messages. No one can edit another user's message text. Only the `readBy` field may be updated, and only with the user's own ID.
 - `participantIDs` can't change after creation.
@@ -118,16 +119,16 @@ Sizes: **S** is under 1 day, **M** is 1–3 days and **L** is 3–5 days, for on
 |---|---|---|
 | 1.1 | `AuthService`: Sign in with Apple, plus Google sign-in (official GoogleSignIn SDK). Apple's App Store rules require Apple sign-in when Google is offered, so the Sign in screen needs an extra button. | M |
 | 1.2 | Sign in screen (screen 1) | S |
-| 1.3 | Handle generator (`AdjectiveNoun_NN`), shuffle, and a transaction that reserves the handle in `handles/{handle}` | M |
-| 1.4 | Identity form (screen 2): handle row, age picker with 18+ gate, I am / Show me segmented controls | M |
+| 1.3 | Choose a username (right after Google sign-in): live availability check, reserved names, and a transaction that claims `usernames/{name}` + `accounts/{uid}` and sets the public name | M |
+| 1.4 | Identity form (screen 2): age picker with 18+ gate, I am / Show me segmented controls | M |
 | 1.5 | Campus verification: an email link to the college address, a domain check against `config/app.campusDomains`, and the Verified state | M |
 | 1.6 | Interests and icebreaker (screen 3): chips capped at 4 with counter, prompt menu, 100-character answer with counter | M |
 | 1.7 | Step 3: location permission explainer and `LocationService` (coarse geohash only; exact coordinates never stored) | M |
 | 1.8 | Write the public and private profile records, and resume onboarding if the app is quit partway through | M |
-| 1.9 | Security rules for `users`, `private`, `handles` and `config` | S |
+| 1.9 | Security rules for `users`, `private`, `usernames`, `accounts` and `config` | S |
 | 1.10 | Tests for the onboarding view model: validation, chip cap, character counter, age gate | S |
 
-**Done when:** a fresh install can complete onboarding, the handle is unique, another account can't read the private profile (checked in the rules emulator), and relaunching goes straight to the tab bar.
+**Done when:** a fresh install can complete onboarding, the username is unique, another account can't read the private profile (checked in the rules emulator), and relaunching goes straight to the tab bar.
 
 ### Phase 2: Matching *(needs Decision A)*
 **Goal:** Start → Searching → Match found → first message.
@@ -145,7 +146,7 @@ Sizes: **S** is under 1 day, **M** is 1–3 days and **L** is 3–5 days, for on
 | 2.9 | Skip records the skip and excludes that user for 24 hours (Decision F) | S |
 | 2.10 | Tests: matching rules in the Functions unit tests; Match view model with the stub | M |
 
-**Done when:** two simulators in the same area are matched within seconds and see each other's handle, distance band and shared interests, but never age, gender or preferences.
+**Done when:** two simulators in the same area are matched within seconds and see each other's username, distance band and shared interests, but never age, gender or preferences.
 
 ### Phase 3: Requests and chats
 **Goal:** the full request → accept → chat flow.
@@ -171,7 +172,7 @@ Sizes: **S** is under 1 day, **M** is 1–3 days and **L** is 3–5 days, for on
 | 4.2 | Blocking: `blocks` subcollection, rules, removal from matching and requests, hide the conversation | M |
 | 4.3 | Settings (screen 12): You / Privacy / Account sections and their detail screens (edit interests and icebreaker, match preferences, requests from) | M |
 | 4.4 | Blocked people list with unblock | S |
-| 4.5 | Delete account: confirmation, then a Function that removes the profile, handle, queue entry and messages, then signs the user out | M |
+| 4.5 | Delete account: confirmation, then a Function that removes the profile, username, queue entry and messages, then signs the user out | M |
 | 4.6 | Basic report review: reports go to a private collection, with an email or Slack alert from a Function | S |
 
 **Done when:** a blocked user can't match with, request or find the user who blocked them, and a deleted account leaves no readable data behind.
