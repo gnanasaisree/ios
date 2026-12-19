@@ -1,5 +1,16 @@
 rules_version = '2';
 
+// PulseChat rules: version 5 (2026-12-19)
+// Bump the version and add a line below on every change, and publish this file
+// in the Firebase console (Firestore → Rules) right after, so the live rules match it.
+//
+// 5  2026-12-19  Google-only sign-in, one unique username: usernames hold no email, need sign-in to read,
+//                reserved names; users.username/displayName must equal the claimed username; handles removed.
+// 4  2026-12-19  S2 identity: handles collection, age 18+ on the private profile.
+// 3  2026-12-19  S1 sign-in: usernames and accounts collections, campuses.
+// 2  2026-12-18  Conversations, messages, attachments and calls.
+// 1  2026-12-12  Initial rules.
+
 service cloud.firestore {
   match /databases/{database}/documents {
     function isSignedIn() {
