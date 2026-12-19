@@ -18,6 +18,8 @@ final class SignInViewModel: ObservableObject {
     @Published private(set) var isSigningIn = false
     @Published private(set) var isSigningInWithGoogle = false
     @Published var errorMessage: String?
+    /// Set when a sign-in succeeds, so the screen can move on even if the Firebase user ID didn't change.
+    @Published private(set) var didSignIn = false
 
     // Forgot password sheet
     @Published var resetIdentifier: String = ""
@@ -62,7 +64,10 @@ final class SignInViewModel: ObservableObject {
             .sink(
                 receiveCompletion: { [weak self] completion in
                     self?.isSigningIn = false
-                    if case .failure(let error) = completion {
+                    switch completion {
+                    case .finished:
+                        self?.didSignIn = true
+                    case .failure(let error):
                         self?.errorMessage = error.userMessage
                         self?.password = ""
                     }
@@ -82,7 +87,10 @@ final class SignInViewModel: ObservableObject {
             .sink(
                 receiveCompletion: { [weak self] completion in
                     self?.isSigningInWithGoogle = false
-                    if case .failure(let error) = completion {
+                    switch completion {
+                    case .finished:
+                        self?.didSignIn = true
+                    case .failure(let error):
                         self?.errorMessage = error.userMessage
                     }
                 },

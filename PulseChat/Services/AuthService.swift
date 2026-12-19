@@ -4,7 +4,10 @@ import FirebaseCore
 import FirebaseFirestore
 import Foundation
 import GoogleSignIn
+import OSLog
 import UIKit
+
+private let authLog = Logger(subsystem: "com.pulsechat.app", category: "auth")
 
 /// Why a sign-in attempt didn't work. `cancelled` is silent; the rest have a message for the user.
 enum AuthFlowError: Error, Equatable {
@@ -60,8 +63,12 @@ enum AuthFlowError: Error, Equatable {
             return "That link has expired or was already used. Request a new one."
         case .offline:
             return "You're offline. Check your connection and try again."
-        case .failed:
+        case .failed(let detail):
+            #if DEBUG
+            return "Something went wrong: \(detail)"
+            #else
             return "Something went wrong. Please try again."
+            #endif
         }
     }
 }
@@ -212,10 +219,11 @@ final class FirebaseAuthService: AuthServiceProtocol {
                         withIDToken: idToken,
                         accessToken: user.accessToken.tokenString
                     )
-                    Auth.auth().signIn(with: credential) { _, error in
+                    Auth.auth().signIn(with: credential) { result, error in
                         if let error {
                             promise(.failure(Self.authError(from: error)))
                         } else {
+                            authLog.info("Google sign-in complete, uid \(result?.user.uid ?? "nil", privacy: .private)")
                             promise(.success(()))
                         }
                     }
@@ -705,10 +713,11 @@ final class FirebaseAuthService: AuthServiceProtocol {
     }
 
     private static func googleError(from error: Error) -> AuthFlowError {
+        let nsError = error as NSError
+        authLog.error("Google sign-in failed: \(nsError.domain, privacy: .public) \(nsError.code) \(error.localizedDescription, privacy: .public)")
         if let gidError = error as? GIDSignInError, gidError.code == .canceled {
             return .cancelled
         }
-        let nsError = error as NSError
         if nsError.domain == NSURLErrorDomain {
             return .offline
         }
@@ -717,6 +726,7 @@ final class FirebaseAuthService: AuthServiceProtocol {
 
     private static func authError(from error: Error) -> AuthFlowError {
         let nsError = error as NSError
+        authLog.error("Firebase Auth failed: \(nsError.domain, privacy: .public) \(nsError.code) \(error.localizedDescription, privacy: .public)")
         guard nsError.domain == "FIRAuthErrorDomain", let code = AuthErrorCode(rawValue: nsError.code) else {
             return nsError.domain == NSURLErrorDomain ? .offline : .failed(error.localizedDescription)
         }
@@ -744,6 +754,7 @@ final class FirebaseAuthService: AuthServiceProtocol {
 
     private static func firestoreError(from error: Error) -> AuthFlowError {
         let nsError = error as NSError
+        authLog.error("Firestore failed: \(nsError.domain, privacy: .public) \(nsError.code) \(error.localizedDescription, privacy: .public)")
         if nsError.domain == FirestoreErrorDomain,
            nsError.code == FirestoreErrorCode.Code.unavailable.rawValue {
             return .offline

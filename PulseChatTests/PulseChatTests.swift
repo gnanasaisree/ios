@@ -512,6 +512,20 @@ final class PulseChatTests: XCTestCase {
         XCTAssertEqual(router.route, .splash)
     }
 
+    func testRouterLeavesSignInOnSuccessEvenWhenUserIDIsUnchanged() {
+        // Firebase still holds the same account, so no new user ID arrives after signing in.
+        let auth = AuthServiceStub()
+        auth.userIDSubject.send("uid-same")
+        let session = SessionViewModel(chatService: TestChatServiceStub())
+        let router = AppRouter(session: session, authService: auth)
+
+        router.finishLaunch(.signIn)
+        XCTAssertEqual(router.route, .signIn)
+
+        router.signInSucceeded()
+        XCTAssertEqual(router.route, .splash)
+    }
+
     func testRouterSendsProfileSetupToMainOnceNicknameIsChosen() {
         let auth = AuthServiceStub()
         auth.userIDSubject.send("uid-new")

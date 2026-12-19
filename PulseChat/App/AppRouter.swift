@@ -94,6 +94,15 @@ final class AppRouter: ObservableObject {
         }
     }
 
+    /// Sign-in on S1 succeeded: run the launch check again to pick the next screen.
+    /// Doesn't wait for `userIDPublisher`, which drops a user ID it has already sent
+    /// (for example when Firebase still held the same account), and would leave S1 on screen.
+    func signInSucceeded() {
+        if route == .signIn {
+            route = .splash
+        }
+    }
+
     /// The email is verified: run the launch check again to continue to onboarding.
     func emailVerified() {
         if route == .verifyEmail {

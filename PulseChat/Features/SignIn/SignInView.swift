@@ -7,15 +7,18 @@ import SwiftUI
 struct SignInView: View {
     @StateObject private var viewModel: SignInViewModel
     private let makeCreateAccountViewModel: () -> CreateAccountViewModel
+    private let onSignedIn: () -> Void
 
     @State private var isShowingEmailSignIn = false
 
     init(
         viewModel: @autoclosure @escaping () -> SignInViewModel,
-        makeCreateAccountViewModel: @escaping () -> CreateAccountViewModel
+        makeCreateAccountViewModel: @escaping () -> CreateAccountViewModel,
+        onSignedIn: @escaping () -> Void = {}
     ) {
         _viewModel = StateObject(wrappedValue: viewModel())
         self.makeCreateAccountViewModel = makeCreateAccountViewModel
+        self.onSignedIn = onSignedIn
     }
 
     var body: some View {
@@ -107,6 +110,9 @@ struct SignInView: View {
             }
         }
         .tint(.pulsePurple)
+        .onChange(of: viewModel.didSignIn) { _, signedIn in
+            if signedIn { onSignedIn() }
+        }
     }
 }
 

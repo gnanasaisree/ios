@@ -41,7 +41,8 @@ struct RootView: View {
             case .signIn:
                 SignInView(
                     viewModel: container.makeSignInViewModel(),
-                    makeCreateAccountViewModel: container.makeCreateAccountViewModel
+                    makeCreateAccountViewModel: container.makeCreateAccountViewModel,
+                    onSignedIn: { router.signInSucceeded() }
                 )
                     .transition(.opacity)
             case .verifyEmail:
