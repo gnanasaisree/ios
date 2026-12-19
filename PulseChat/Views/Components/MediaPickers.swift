@@ -78,124 +78,43 @@ struct CameraCapturePicker: UIViewControllerRepresentable {
     }
 }
 
-/// Presents the system Photos & Videos picker (PHPickerViewController) and exports the selected media to a temporary file URL.
-struct PhotosMediaPicker: UIViewControllerRepresentable {
-    let onPicked: (URL, AttachmentKind) -> Void
-    let onError: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
+/// Exports a photo or video chosen with SwiftUI's `PhotosPicker` to a temporary file URL.
+enum PhotosPickerLoader {
+    static let filter: PHPickerFilter = .any(of: [.images, .videos])
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(self)
+    static func load(_ item: PhotosPickerItem) async throws -> (URL, AttachmentKind) {
+        if item.supportedContentTypes.contains(where: { $0.conforms(to: .movie) }) {
+            guard let movie = try await item.loadTransferable(type: PickedMovie.self) else {
+                throw ChatError.fileReadFailed("Could not load video.")
+            }
+            return (movie.url, .video)
+        }
+
+        guard let data = try await item.loadTransferable(type: Data.self),
+              let image = UIImage(data: data) else {
+            throw ChatError.fileReadFailed("Could not load photo.")
+        }
+        guard let jpegData = image.jpegData(compressionQuality: 0.82) else {
+            throw ChatError.fileReadFailed("Could not encode selected photo.")
+        }
+        let destURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("Photo-\(UUID().uuidString).jpg")
+        try jpegData.write(to: destURL, options: .atomic)
+        return (destURL, .image)
     }
+}
 
-    func makeUIViewController(context: Context) -> PHPickerViewController {
-        var config = PHPickerConfiguration(photoLibrary: .shared())
-        config.selectionLimit = 1
-        config.filter = .any(of: [.images, .videos])
-        config.preferredAssetRepresentationMode = .current
+/// Copies a picked movie out of the picker's short-lived sandbox into the app's temporary directory.
+private struct PickedMovie: Transferable {
+    let url: URL
 
-        let picker = PHPickerViewController(configuration: config)
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) {}
-
-    final class Coordinator: NSObject, PHPickerViewControllerDelegate {
-        private let parent: PhotosMediaPicker
-
-        init(_ parent: PhotosMediaPicker) {
-            self.parent = parent
-        }
-
-        func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-            parent.dismiss()
-            guard let provider = results.first?.itemProvider else { return }
-
-            if provider.hasItemConformingToTypeIdentifier(UTType.movie.identifier) {
-                loadMovie(from: provider, typeIdentifier: UTType.movie.identifier)
-            } else if provider.hasItemConformingToTypeIdentifier(UTType.video.identifier) {
-                loadMovie(from: provider, typeIdentifier: UTType.video.identifier)
-            } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
-                loadImage(from: provider)
-            } else {
-                DispatchQueue.main.async {
-                    self.parent.onError("Unsupported media item selected.")
-                }
-            }
-        }
-
-        private func loadMovie(from provider: NSItemProvider, typeIdentifier: String) {
-            provider.loadFileRepresentation(forTypeIdentifier: typeIdentifier) { url, error in
-                if let error {
-                    DispatchQueue.main.async {
-                        self.parent.onError("Could not load video: \(error.localizedDescription)")
-                    }
-                    return
-                }
-                guard let url else { return }
-                let ext = url.pathExtension.isEmpty ? "mov" : url.pathExtension
-                let destURL = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("Video-\(UUID().uuidString).\(ext)")
-                do {
-                    try FileManager.default.copyItem(at: url, to: destURL)
-                    DispatchQueue.main.async {
-                        self.parent.onPicked(destURL, .video)
-                    }
-                } catch {
-                    DispatchQueue.main.async {
-                        self.parent.onError("Could not stage selected video: \(error.localizedDescription)")
-                    }
-                }
-            }
-        }
-
-        private func loadImage(from provider: NSItemProvider) {
-            provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, error in
-                if let data, let image = UIImage(data: data) {
-                    self.saveAndEmitJPEG(image)
-                    return
-                }
-
-                if provider.canLoadObject(ofClass: UIImage.self) {
-                    provider.loadObject(ofClass: UIImage.self) { object, objError in
-                        if let image = object as? UIImage {
-                            self.saveAndEmitJPEG(image)
-                        } else {
-                            let message = objError?.localizedDescription ?? error?.localizedDescription ?? "Could not load photo."
-                            DispatchQueue.main.async {
-                                self.parent.onError(message)
-                            }
-                        }
-                    }
-                } else {
-                    let message = error?.localizedDescription ?? "Could not load photo."
-                    DispatchQueue.main.async {
-                        self.parent.onError(message)
-                    }
-                }
-            }
-        }
-
-        private func saveAndEmitJPEG(_ image: UIImage) {
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(importedContentType: .movie) { received in
+            let ext = received.file.pathExtension.isEmpty ? "mov" : received.file.pathExtension
             let destURL = FileManager.default.temporaryDirectory
-                .appendingPathComponent("Photo-\(UUID().uuidString).jpg")
-            guard let jpegData = image.jpegData(compressionQuality: 0.82) else {
-                DispatchQueue.main.async {
-                    self.parent.onError("Could not encode selected photo.")
-                }
-                return
-            }
-            do {
-                try jpegData.write(to: destURL, options: .atomic)
-                DispatchQueue.main.async {
-                    self.parent.onPicked(destURL, .image)
-                }
-            } catch {
-                DispatchQueue.main.async {
-                    self.parent.onError("Could not stage selected photo: \(error.localizedDescription)")
-                }
-            }
+                .appendingPathComponent("Video-\(UUID().uuidString).\(ext)")
+            try FileManager.default.copyItem(at: received.file, to: destURL)
+            return PickedMovie(url: destURL)
         }
     }
 }

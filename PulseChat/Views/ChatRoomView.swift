@@ -1,11 +1,8 @@
 import AVFoundation
+import PhotosUI
+import QuickLook
 import SwiftUI
 import UniformTypeIdentifiers
-
-private struct PreviewURLItem: Identifiable {
-    let url: URL
-    var id: String { url.absoluteString }
-}
 
 /// Live chat room showing streaming messages, typing indicators, media/file/voice uploads, calls, and receipts.
 struct ChatRoomView: View {
@@ -16,6 +13,7 @@ struct ChatRoomView: View {
     @State private var isShowingFolderImporter = false
     @State private var isShowingCameraPicker = false
     @State private var isShowingPhotosPicker = false
+    @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var isShowingVoiceRecorder = false
     @State private var isShowingCameraUnavailableAlert = false
     @State private var pendingMediaAttachment: PendingMediaAttachment?
@@ -141,15 +139,23 @@ struct ChatRoomView: View {
             )
             .ignoresSafeArea()
         }
-        .sheet(isPresented: $isShowingPhotosPicker) {
-            PhotosMediaPicker(
-                onPicked: { url, kind in
+        .photosPicker(
+            isPresented: $isShowingPhotosPicker,
+            selection: $selectedPhotoItem,
+            matching: PhotosPickerLoader.filter,
+            preferredItemEncoding: .current
+        )
+        .onChange(of: selectedPhotoItem) { _, item in
+            guard let item else { return }
+            selectedPhotoItem = nil
+            Task {
+                do {
+                    let (url, kind) = try await PhotosPickerLoader.load(item)
                     presentMediaPreview(url: url, kind: kind)
-                },
-                onError: { message in
-                    viewModel.errorBannerMessage = message
+                } catch {
+                    viewModel.errorBannerMessage = error.localizedDescription
                 }
-            )
+            }
         }
         .sheet(item: $pendingMediaAttachment) { item in
             MediaSendPreviewSheet(
@@ -172,17 +178,7 @@ struct ChatRoomView: View {
                 viewModel.sendAttachment(from: audioURL, kindOverride: .audio, durationSeconds: duration)
             }
         }
-        .sheet(item: Binding(
-            get: { viewModel.previewFileURL.map(PreviewURLItem.init) },
-            set: { item in
-                if item == nil {
-                    viewModel.previewFileURL = nil
-                }
-            }
-        )) { item in
-            QuickLookPreview(url: item.url)
-                .ignoresSafeArea()
-        }
+        .quickLookPreview($viewModel.previewFileURL)
         .alert("Camera Unavailable", isPresented: $isShowingCameraUnavailableAlert) {
             Button("Choose Photos & Videos") {
                 isShowingPhotosPicker = true
