@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	Associated Domains removed for now: a free (Personal Team) Apple account can't sign it.
+	Put it back for campus email links (S2), once on a paid Apple Developer account:
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:pulse-chat-eb317.firebaseapp.com</string>
+	</array>
+	-->
+</dict>
+</plist>

@@ -69,6 +69,13 @@ final class SessionViewModel: ObservableObject {
         chatService.connect(as: draftUser)
     }
 
+    /// Reconnects a user who is already signed in with Firebase, using their saved profile (used at launch).
+    func restoreSession(as user: User) {
+        authErrorMessage = nil
+        isSigningIn = true
+        chatService.connect(as: user)
+    }
+
     func signOut() {
         chatService.disconnect()
         currentUser = nil

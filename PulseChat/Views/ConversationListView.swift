@@ -133,9 +133,7 @@ struct ConversationListView: View {
     }
 
     private var appVersionLabel: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"
-        return "PulseChat v\(version) (\(build))"
+        "PulseChat \(AppVersion.displayString)"
     }
 
     private var filterHeader: some View {
